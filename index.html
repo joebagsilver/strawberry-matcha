@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-title" content="Strawberry Matcha"><meta name="apple-mobile-web-app-status-bar-style" content="default"><style>*,*::before,*::after{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
-<title>Strawberry Matcha</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-title" content="DIET PLANNER"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><style>*,*::before,*::after{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>DIET PLANNER</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FDFBF7">
@@ -249,7 +249,7 @@ function defaults() {
       { id: 2, name: "Chicken Adobo & Garlic Rice", kcal: 600, pro: 33, carb: 59, fat: 26, slot: "Lunch", time: "12:15 PM", e: "🍗", sample: true },
     ],
     periods: [addDays(TODAY, -38), addDays(TODAY, -9)], examplePeriods: true,
-    cycleLen: 29, periodLen: 5, dayLogs: {}, chat: [], pcos: false, habits: {},
+    cycleLen: 29, periodLen: 5, dayLogs: {}, chat: [], pcos: false, habits: {}, profile: null,
   };
 }
 
@@ -302,14 +302,16 @@ function Cup({ filled, onClick, i }) {
 }
 
 /* ---------- HOME ---------- */
-function Home({ st, set, totals, macroGoal, cyc, glow, onTab, removeLog }) {
+function Home({ st, set, totals, macroGoal, cyc, glow, onTab, removeLog, onProfile }) {
+  const firstName = (st.profile && st.profile.name || "").trim().split(/\s+/)[0];
   const [editGoal, setEditGoal] = useState(false);
   const ph = cyc && PHASES[cyc.phase];
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   return html`<div className="flex flex-col gap-4">
-    <${PageTitle} eyebrow=${parseD(TODAY).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })} title=${hello + ", gorgeous"}
-      right=${html`<div className="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-[#A6C890] to-[#F4A2B8] text-white shadow"><${Icon} name="Leaf" size=${20}/></div>`}/>
+    <${PageTitle} eyebrow=${"Diet Planner · " + parseD(TODAY).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })} title=${hello + ", " + (firstName || "gorgeous")}
+      right=${html`<button onClick=${onProfile} aria-label="Edit my profile" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#A6C890] to-[#F4A2B8] font-display text-lg font-semibold text-white shadow">
+        ${firstName ? firstName[0].toUpperCase() : html`<${Icon} name="User" size=${20}/>`}</button>`}/>
 
     <div className="glass rounded-[28px] p-4 flex items-center gap-4">
       <${Ring} eaten=${totals.kcal} goal=${st.goal} protein=${totals.pro} proteinGoal=${macroGoal.pro}/>
@@ -628,7 +630,9 @@ function Doctor({ st, set, cyc, sample }) {
 
   function context() {
     const recent = Object.entries(st.dayLogs).sort().slice(-5).map(([d, l]) => `${d}: flow ${l.flow || "none"}, symptoms ${(l.symptoms || []).join(", ") || "none"}, mood ${l.mood || "-"}`).join("\n");
-    return (st.pcos ? `She has PCOS or irregular cycles. Logged cycle lengths: ${(cyc && cyc.gaps.join(", ")) || "unknown"} days.\n` : "") + (cyc ? `Cycle day ${cyc.day}, ${PHASES[cyc.phase].name} phase, average cycle ${st.cycleLen} days, period length ${st.periodLen} days, next period ${cyc.until >= 0 ? "in " + cyc.until + " days" : Math.abs(cyc.until) + " days late"}.\nRecent logs:\n${recent || "none"}` : "No cycle data logged yet.");
+    const pr = st.profile;
+    const who = pr ? `About her: ${pr.name}, age ${pr.age}${(pr.conditions || []).length ? "; health conditions: " + pr.conditions.join(", ") : ""}${(pr.diet || []).length ? "; diet: " + pr.diet.join(", ") : ""}; goal: ${pr.goal || "eat healthier"}.${pr.about ? " In her words: " + String(pr.about).slice(0, 300) : ""}\n` : "";
+    return who + (st.pcos ? `She has PCOS or irregular cycles. Logged cycle lengths: ${(cyc && cyc.gaps.join(", ")) || "unknown"} days.\n` : "") + (cyc ? `Cycle day ${cyc.day}, ${PHASES[cyc.phase].name} phase, average cycle ${st.cycleLen} days, period length ${st.periodLen} days, next period ${cyc.until >= 0 ? "in " + cyc.until + " days" : Math.abs(cyc.until) + " days late"}.\nRecent logs:\n${recent || "none"}` : "No cycle data logged yet.");
   }
   async function ask(text) {
     const q = text.trim(); if (!q || busy) return;
@@ -667,7 +671,7 @@ function Doctor({ st, set, cyc, sample }) {
     </div>
 
     <div className="flex flex-col gap-2.5" aria-live="polite">
-      ${chat.length === 0 && html`<div className="rounded-[24px] bg-white/70 p-4 text-sm">Hi love 🌸 I can explain what your body is doing, help with cramps and PMS, and tell you when it's time to see a doctor. ${st.pcos ? "I see PCOS mode is on, so I can also help with irregular cycles, blood-sugar-friendly food, acne and hair worries." : cyc ? `You're on day ${cyc.day} of your cycle, in your ${PHASES[cyc.phase].name.toLowerCase()} phase.` : ""}</div>`}
+      ${chat.length === 0 && html`<div className="rounded-[24px] bg-white/70 p-4 text-sm">Hi ${(st.profile && st.profile.name.trim().split(/\s+/)[0]) || "love"} 🌸 I can explain what your body is doing, help with cramps and PMS, and tell you when it's time to see a doctor. ${st.pcos ? "I see PCOS mode is on, so I can also help with irregular cycles, blood-sugar-friendly food, acne and hair worries." : cyc ? `You're on day ${cyc.day} of your cycle, in your ${PHASES[cyc.phase].name.toLowerCase()} phase.` : ""}</div>`}
       ${chat.map((m, i) => html`<div key=${i} className=${"pop max-w-[85%] whitespace-pre-wrap rounded-[22px] px-4 py-2.5 text-sm " + (m.role === "user" ? "self-end rounded-br-md bg-[#D96B8A] text-white" : "self-start rounded-bl-md bg-white/90 text-[#3D3A36] shadow-sm")}>
         ${m.content}${m.offline ? html`<div className="mt-1.5 text-[10px] font-bold uppercase tracking-wider text-[#B8AAA8]">Quick guide</div>` : null}</div>`)}
       ${busy && html`<div className="max-w-[85%] self-start whitespace-pre-wrap rounded-[22px] rounded-bl-md bg-white/90 px-4 py-2.5 text-sm shadow-sm">
@@ -795,6 +799,93 @@ function Eat({ remaining, sample, onLog, pcos }) {
   </div>`;
 }
 
+/* ---------- PROFILE (first open + edit) ---------- */
+const CONDITIONS = ["PCOS", "Thyroid", "Diabetes or prediabetes", "Anaemia", "High blood pressure", "None"];
+const DIETS = ["No restrictions", "Vegetarian", "Vegan", "Pescatarian", "No pork", "Lactose-free", "Gluten-free", "Nut allergy", "Seafood allergy"];
+const ACTIVITY = [["low", "Mostly sitting", 1.3], ["light", "Light: walks and chores", 1.45], ["active", "Active: workouts 3–5× a week", 1.6], ["very", "Very active: daily training", 1.75]];
+const GOALS = [["healthy", "Eat healthier"], ["lose", "Lose weight gently"], ["maintain", "Maintain"], ["gain", "Build strength"]];
+function calcGoal(p) {
+  const a = +p.age, ht = +p.height, w = +p.weight;
+  if (!(a >= 10 && a <= 100 && ht >= 120 && ht <= 220 && w >= 30 && w <= 250)) return null;
+  const act = (ACTIVITY.find(x => x[0] === p.activity) || ACTIVITY[1])[2];
+  let t = (10 * w + 6.25 * ht - 5 * a - 161) * act;
+  if (a >= 18 && p.goal === "lose") t -= 350;
+  if (p.goal === "gain") t += 250;
+  return Math.max(a < 18 ? 1600 : 1300, Math.round(t / 50) * 50);
+}
+const inputCls = "w-full rounded-2xl border border-[#F4A2B8]/50 bg-white/90 px-4 py-3 text-[16px] font-semibold outline-none focus:border-[#D96B8A]";
+function Field({ id, label, hint, children }) {
+  return html`<div className="flex min-w-0 flex-col gap-1.5"><label htmlFor=${id} className="text-sm font-bold">${label}${hint ? html` <span className="font-semibold text-[#857B78]">${hint}</span>` : null}</label>${children}</div>`;
+}
+
+function Profile({ initial, first, onDone, onCancel }) {
+  const [p, setP] = useState(() => ({ name: "", age: "", about: "", height: "", weight: "", activity: "light", goal: "healthy", conditions: [], diet: ["No restrictions"], lastPeriod: "", cycleLen: "28", ...(initial || {}) }));
+  const [step, setStep] = useState(0);
+  const up = patch => setP(x => ({ ...x, ...patch }));
+  const toggle = (key, v, none) => setP(x => {
+    const cur = x[key] || [];
+    const nxt = v === none ? (cur.includes(v) ? [] : [none]) : cur.includes(v) ? cur.filter(y => y !== v) : [...cur.filter(y => y !== none), v];
+    return { ...x, [key]: nxt };
+  });
+  const age = parseInt(p.age, 10), teen = age > 0 && age < 18, kcal = calcGoal(p);
+  const ok0 = p.name.trim().length > 0 && age >= 10 && age <= 100;
+  const titles = ["Hi! Let's get to know you", "Your body & goal", "Your health"];
+  const next = () => step < 2 ? setStep(step + 1) : onDone({ ...p, name: p.name.trim().slice(0, 40), about: String(p.about || "").slice(0, 500) }, kcal);
+
+  return html`<div className="flex flex-col gap-5">
+    <div className="flex flex-col items-center gap-2 pt-1 text-center">
+      <div className="grid h-16 w-16 place-items-center rounded-[22px] bg-gradient-to-br from-[#FFE3EA] to-[#E6EFDD] text-3xl shadow" aria-hidden="true">🍓</div>
+      <div className="eyebrow">Diet Planner ${first ? "· welcome" : "· my profile"}</div>
+      <h1 className="text-[28px] font-semibold leading-tight">${titles[step]}</h1>
+      <div className="flex gap-1.5">${titles.map((t, i) => html`<button key=${t} onClick=${() => ok0 && setStep(i)} aria-label=${"Step " + (i + 1) + ": " + t}
+        className=${"h-2 rounded-full transition-all " + (i === step ? "w-8 bg-[#D96B8A]" : i < step ? "w-2 bg-[#F4A2B8]" : "w-2 bg-[#EBDADA]")}></button>`)}</div>
+    </div>
+
+    <div className="glass flex flex-col gap-4 rounded-[28px] p-5">
+      ${step === 0 && html`
+        <${Field} id="pf-name" label="Your name"><input id="pf-name" value=${p.name} onChange=${e => up({ name: e.target.value })} placeholder="e.g. Andrea" autoComplete="given-name" className=${inputCls}/><//>
+        <${Field} id="pf-age" label="Age"><input id="pf-age" type="number" inputMode="numeric" min="10" max="100" value=${p.age} onChange=${e => up({ age: e.target.value })} placeholder="e.g. 21" className=${inputCls}/><//>
+        <${Field} id="pf-about" label="About me" hint="(optional)"><textarea id="pf-about" rows="3" value=${p.about} onChange=${e => up({ about: e.target.value })}
+          placeholder="e.g. Nursing student, love milk tea, want more energy and clearer skin" className=${inputCls + " resize-none"}></textarea><//>`}
+
+      ${step === 1 && html`
+        <div className="grid grid-cols-2 gap-3">
+          <${Field} id="pf-h" label="Height" hint="cm"><input id="pf-h" type="number" inputMode="decimal" value=${p.height} onChange=${e => up({ height: e.target.value })} placeholder="158" className=${inputCls}/><//>
+          <${Field} id="pf-w" label="Weight" hint="kg"><input id="pf-w" type="number" inputMode="decimal" value=${p.weight} onChange=${e => up({ weight: e.target.value })} placeholder="52" className=${inputCls}/><//>
+        </div>
+        <div><div className="mb-1.5 text-sm font-bold">How active are you?</div><div className="flex flex-col gap-1.5">
+          ${ACTIVITY.map(([k, l]) => html`<button key=${k} onClick=${() => up({ activity: k })} aria-pressed=${p.activity === k}
+            className=${"rounded-2xl px-4 py-2.5 text-left text-sm font-bold transition " + (p.activity === k ? "bg-[#7A9E65] text-white" : "bg-white/80 text-[#3D3A36]")}>${l}</button>`)}</div></div>
+        <div><div className="mb-1.5 text-sm font-bold">My goal</div><div className="flex flex-wrap gap-1.5">
+          ${GOALS.map(([k, l]) => html`<${Chip} key=${k} tone="berry" on=${p.goal === k} onClick=${() => up({ goal: k })}>${l}<//>`)}</div></div>
+        ${teen && p.goal === "lose" && html`<p className="rounded-2xl bg-[#FFF1D6] p-3 text-xs font-bold text-[#8A6220]">You're still growing, so we'll focus on healthy habits and energy instead of cutting calories. Talk to a doctor or a parent before any diet.</p>`}
+        <div className="rounded-2xl bg-[#E6EFDD]/80 p-3 text-sm text-[#4E6E3D]">
+          ${kcal ? html`Your daily goal: <b className="num">${kcal.toLocaleString()} kcal</b>` : "Add height and weight for a personal calorie goal. Until then we'll use 1,800 kcal."}
+          <div className="mt-0.5 text-xs">Height and weight are optional and stay on this phone.</div></div>`}
+
+      ${step === 2 && html`
+        <div><div className="mb-1.5 text-sm font-bold">Health conditions</div><div className="flex flex-wrap gap-1.5">
+          ${CONDITIONS.map(c => html`<${Chip} key=${c} small tone="berry" on=${(p.conditions || []).includes(c)} onClick=${() => toggle("conditions", c, "None")}>${c}<//>`)}</div>
+          ${(p.conditions || []).includes("PCOS") && html`<p className="mt-2 text-xs font-bold text-[#8C6BB1]">🌿 PCOS mode will be turned on for you.</p>`}</div>
+        <div><div className="mb-1.5 text-sm font-bold">Food preferences & allergies</div><div className="flex flex-wrap gap-1.5">
+          ${DIETS.map(d => html`<${Chip} key=${d} small on=${(p.diet || []).includes(d)} onClick=${() => toggle("diet", d, "No restrictions")}>${d}<//>`)}</div></div>
+        <div className="grid grid-cols-2 gap-3">
+          <${Field} id="pf-lp" label="Last period started"><input id="pf-lp" type="date" max=${TODAY} value=${p.lastPeriod} onChange=${e => up({ lastPeriod: e.target.value })} className=${inputCls + " !px-3"}/><//>
+          <${Field} id="pf-cl" label="Usual cycle" hint="days"><input id="pf-cl" type="number" inputMode="numeric" min="21" max="60" value=${p.cycleLen} onChange=${e => up({ cycleLen: e.target.value })} className=${inputCls}/><//>
+        </div>`}
+    </div>
+
+    <div className="flex gap-2">
+      ${step > 0 ? html`<button onClick=${() => setStep(step - 1)} className="rounded-full bg-white/85 px-5 py-3.5 font-bold text-[#857B78]">Back</button>`
+        : onCancel ? html`<button onClick=${onCancel} className="rounded-full bg-white/85 px-5 py-3.5 font-bold text-[#857B78]">Cancel</button>` : null}
+      <button onClick=${next} disabled=${!ok0} className="flex-1 rounded-full bg-[#7A9E65] py-3.5 font-display text-lg font-medium text-white shadow-lg shadow-[#7A9E65]/30 active:scale-[.98] disabled:opacity-50">
+        ${step < 2 ? "Next" : first ? "Start my plan ✨" : "Save profile"}</button>
+    </div>
+    ${step === 0 && !ok0 && (p.name || p.age) && html`<p className="-mt-3 text-center text-xs font-bold text-[#B04A6A]">Enter your name and an age between 10 and 100.</p>`}
+    <p className="text-center text-[11px] text-[#857B78]">Your profile stays on this phone. Dr. Bloom uses it only to personalise answers when you ask a question.</p>
+  </div>`;
+}
+
 /* ---------- APP ---------- */
 function App() {
   const [st, setSt] = useState(() => {
@@ -806,6 +897,7 @@ function App() {
   });
   const set = patch => setSt(s => ({ ...s, ...(typeof patch === "function" ? patch(s) : patch) }));
   const [tab, setTab] = useState("home");
+  const [editing, setEditing] = useState(false);
   const [toast, setToast] = useState(null);
   const [sample, setSample] = useState(null);
   const screenRef = useRef(null);
@@ -827,12 +919,35 @@ function App() {
     setToast(`${x.e || "✨"} Logged · +${Math.round(x.kcal)} kcal`);
   }
   const removeLog = id => set(s => ({ log: s.log.filter(x => x.id !== id) }));
+  function saveProfile(p, kcal) {
+    set(s => {
+      const patch = { profile: { ...p, done: true } };
+      if ((p.conditions || []).includes("PCOS")) patch.pcos = true;
+      if (kcal) patch.goal = kcal;
+      if (p.lastPeriod && p.lastPeriod <= TODAY) {
+        patch.periods = s.examplePeriods ? [p.lastPeriod] : [...s.periods.filter(x => Math.abs(diff(x, p.lastPeriod)) >= 10), p.lastPeriod].sort();
+        patch.examplePeriods = false;
+      }
+      const cl = parseInt(p.cycleLen, 10); if (cl >= 21 && cl <= 60) patch.cycleLen = cl;
+      if (!s.profile) patch.log = s.log.filter(x => !x.sample);
+      return patch;
+    });
+  }
   const TABS = [["home","Today","House"],["snap","Snap","Camera"],["cycle","Cycle","CalendarHeart"],["doctor","Dr. Bloom","Stethoscope"],["eat","Eat","Salad"]];
+
+  if (!st.profile || editing) return html`<div className="phone"><div className="island" aria-hidden="true"></div>
+    <main className="screen" style=${{ paddingBottom: "40px" }}>
+      <${Profile} key=${editing ? "edit" : "new"} initial=${st.profile} first=${!st.profile}
+        onDone=${(p, k) => { saveProfile(p, k); setEditing(false); setTab("home"); setToast(st.profile ? "Profile saved" : "Welcome, " + p.name.split(" ")[0] + " 🍓"); }}
+        onCancel=${st.profile ? () => setEditing(false) : null}/>
+    </main>
+    ${toast && html`<div role="status" className="pop absolute bottom-6 left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#3D3A36] px-4 py-2.5 text-sm font-bold text-white shadow-xl">${toast}</div>`}
+  </div>`;
 
   return html`<div className="phone">
     <div className="island" aria-hidden="true"></div>
     <main ref=${screenRef} className="screen">
-      ${tab === "home" && html`<${Home} st=${st} set=${set} totals=${totals} macroGoal=${macroGoal} cyc=${cyc} glow=${glow} onTab=${setTab} removeLog=${removeLog}/>`}
+      ${tab === "home" && html`<${Home} st=${st} set=${set} totals=${totals} macroGoal=${macroGoal} cyc=${cyc} glow=${glow} onTab=${setTab} removeLog=${removeLog} onProfile=${() => setEditing(true)}/>`}
       ${tab === "snap" && html`<${Snap} sample=${sample} onLog=${addLog} pcos=${!!st.pcos}/>`}
       ${tab === "cycle" && html`<${Cycle} st=${st} set=${set} cyc=${cyc} onLog=${addLog}/>`}
       ${tab === "doctor" && html`<${Doctor} st=${st} set=${set} cyc=${cyc} sample=${sample}/>`}
