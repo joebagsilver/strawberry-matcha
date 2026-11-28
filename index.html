@@ -1,0 +1,853 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-title" content="Strawberry Matcha"><meta name="apple-mobile-web-app-status-bar-style" content="default"><style>*,*::before,*::after{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Strawberry Matcha</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FDFBF7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+/* Layout: one iPhone app screen. Full-bleed on phones; framed device on wider screens. Scrolling content + iOS bottom tab bar. Single light look by design (user-specified palette). */
+:root{
+  --cream:#FDFBF7; --blush:#FFF0F3; --matcha:#7A9E65; --matcha-deep:#5E7F4C; --matcha-soft:#E6EFDD;
+  --berry-pink:#F4A2B8; --berry:#D96B8A; --ink:#3D3A36; --muted:#857B78;
+  --display:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif;
+  --body:"Nunito",ui-rounded,system-ui,-apple-system,sans-serif;
+  color-scheme: light;
+}
+html,body{height:100%}
+html{background:var(--cream)}
+body{font-family:var(--body);font-size:15px;color:var(--ink);
+  background:radial-gradient(900px 600px at 85% 0%, #FFE3EA, transparent 60%), radial-gradient(800px 600px at 0% 100%, #E9F1E1, transparent 60%), var(--cream);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+#root{height:100%;width:100%;display:flex;align-items:center;justify-content:center}
+.phone{position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;
+  background:radial-gradient(500px 360px at 100% 0%, var(--blush), transparent 70%), radial-gradient(420px 380px at 0% 55%, #F1F6EC, transparent 70%), var(--cream)}
+.island{display:none}
+@media (min-width:640px){
+  .phone{width:402px;height:min(874px,calc(100% - 40px));border-radius:56px;border:11px solid #2E2A28;
+    box-shadow:0 40px 80px -30px rgba(217,107,138,.45),0 0 0 2px #4A4441, inset 0 0 0 1px rgba(255,255,255,.4)}
+  .island{display:block;position:absolute;top:10px;left:50%;transform:translateX(-50%);width:118px;height:34px;border-radius:20px;background:#111;z-index:40}
+  .screen{padding-top:56px!important}
+}
+.screen{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding-top:14px;padding-bottom:112px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.screen::-webkit-scrollbar{display:none}
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);
+  padding-top:8px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px));
+  padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));
+  background:rgba(253,251,247,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(217,107,138,.12)}
+.font-display{font-family:var(--display)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance}
+.glass{background:rgba(255,255,255,.66);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 28px -14px rgba(217,107,138,.28),0 2px 6px rgba(61,58,54,.04)}
+.num{font-variant-numeric:tabular-nums}
+.eyebrow{letter-spacing:.12em;text-transform:uppercase;font-size:11px;font-weight:800;color:var(--muted)}
+button{-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--berry-pink);outline-offset:2px}
+.masonry{columns:2;column-gap:12px}
+.masonry>*{break-inside:avoid;margin-bottom:12px}
+@keyframes scan{0%{top:0}100%{top:calc(100% - 3px)}}
+.scanline{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--matcha),transparent);box-shadow:0 0 18px var(--matcha);animation:scan 1.1s ease-in-out infinite alternate}
+@keyframes pop{0%{transform:translateY(6px);opacity:.35}100%{transform:none;opacity:1}}
+.pop{animation:pop .3s ease-out both}
+@keyframes dots{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.dot{animation:dots 1.2s infinite}.dot:nth-child(2){animation-delay:.15s}.dot:nth-child(3){animation-delay:.3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="root"></div>
+
+<script>
+const { useState, useMemo, useEffect, useRef } = React;
+const h = React.createElement;
+const html = htm.bind(h);
+
+/* ---------- helpers ---------- */
+function Icon({ name, size = 18, className = "", strokeWidth = 2 }) {
+  const node = window.lucide && lucide.icons && lucide.icons[name];
+  if (!node) return null;
+  const kids = node[0] === "svg" ? node[2] : node;
+  return h("svg", { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none",
+    stroke: "currentColor", strokeWidth, strokeLinecap: "round", strokeLinejoin: "round", className, "aria-hidden": "true" },
+    (kids || []).map(([tag, attrs], i) => h(tag, { key: i, ...attrs })));
+}
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const parseD = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return iso(d); };
+const diff = (a, b) => Math.round((parseD(b) - parseD(a)) / 86400000);
+const TODAY = iso(new Date());
+const fmtD = (s, o = { month: "short", day: "numeric" }) => parseD(s).toLocaleDateString([], o);
+const sum = (items, k) => items.reduce((s, i) => s + (+i[k] || 0), 0);
+const slotNow = () => { const hr = new Date().getHours(); return hr < 11 ? "Breakfast" : hr < 15 ? "Lunch" : hr < 18 ? "Snack" : "Dinner"; };
+const timeNow = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const STORE = "strawberry-matcha-v2";
+const loadState = () => { try { return JSON.parse(localStorage.getItem(STORE)) || null; } catch (e) { return null; } };
+const saveState = s => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} };
+let uid = Date.now();
+
+/* ---------- food data ---------- */
+const SCANS = [
+  { id: "toast", name: "Avocado Toast & Iced Matcha", emoji: "🥑", keys: ["toast","avocado","matcha","bread","egg"],
+    items: [
+      { n: "Sourdough toast", p: "2 slices · 80 g", kcal: 210, pro: 7, carb: 38, fat: 2 },
+      { n: "Smashed avocado", p: "½ fruit · 75 g", kcal: 120, pro: 1.5, carb: 6, fat: 11 },
+      { n: "Poached egg", p: "1 large · 50 g", kcal: 72, pro: 6, carb: 0, fat: 5 },
+      { n: "Iced oat matcha latte", p: "350 ml", kcal: 130, pro: 3, carb: 18, fat: 5 },
+    ], note: "Lovely balance of healthy fats and slow carbs. Ask for half-sweet on the matcha next time to save about 40 kcal." },
+  { id: "poke", name: "Salmon Poke Bowl", emoji: "🍣", keys: ["salmon","poke","sushi","bowl","fish","tuna"],
+    items: [
+      { n: "Sushi rice", p: "¾ cup · 150 g", kcal: 195, pro: 4, carb: 43, fat: 0 },
+      { n: "Raw salmon", p: "100 g", kcal: 208, pro: 20, carb: 0, fat: 13 },
+      { n: "Edamame", p: "¼ cup · 50 g", kcal: 60, pro: 6, carb: 5, fat: 3 },
+      { n: "Cucumber & mango", p: "80 g", kcal: 45, pro: 1, carb: 11, fat: 0 },
+      { n: "Sesame-soy dressing", p: "1 tbsp", kcal: 50, pro: 1, carb: 3, fat: 4 },
+    ], note: "Great protein and omega-3s, which can ease period cramps too. Half rice, half greens trims about 100 kcal." },
+  { id: "parfait", name: "Berry Yogurt Parfait", emoji: "🍓", keys: ["yogurt","parfait","berry","strawberry","granola"],
+    items: [
+      { n: "Greek yogurt, plain", p: "170 g", kcal: 100, pro: 17, carb: 6, fat: 0 },
+      { n: "Fresh strawberries", p: "½ cup · 80 g", kcal: 26, pro: 0.5, carb: 6, fat: 0 },
+      { n: "Honey granola", p: "30 g", kcal: 140, pro: 3, carb: 20, fat: 5 },
+      { n: "Honey drizzle", p: "1 tsp", kcal: 21, pro: 0, carb: 6, fat: 0 },
+    ], note: "A protein-rich start that tastes like dessert. Your future self thanks you." },
+  { id: "adobo", name: "Chicken Adobo & Garlic Rice", emoji: "🍗", keys: ["chicken","adobo","rice","silog","ulam"],
+    items: [
+      { n: "Chicken adobo thigh", p: "150 g", kcal: 320, pro: 28, carb: 4, fat: 21 },
+      { n: "Garlic fried rice", p: "1 cup · 160 g", kcal: 260, pro: 5, carb: 50, fat: 5 },
+      { n: "Atchara (pickled papaya)", p: "30 g", kcal: 20, pro: 0, carb: 5, fat: 0 },
+    ], note: "Comfort food is welcome here. Steamed rice instead of fried saves about 60 kcal." },
+];
+const SUGGEST = {
+  meals: [
+    { name: "Miso Glazed Tofu Rice Bowl", kcal: 480, pro: 24, carb: 62, fat: 14, tag: "Plant protein", e: "🍱" },
+    { name: "Grilled Chicken Pesto Wrap", kcal: 430, pro: 34, carb: 38, fat: 15, tag: "High protein", e: "🌯" },
+    { name: "Sinigang na Hipon & Brown Rice", kcal: 390, pro: 28, carb: 48, fat: 8, tag: "Light & warm", e: "🍲" },
+    { name: "Lemon Herb Salmon & Quinoa", kcal: 520, pro: 36, carb: 40, fat: 22, tag: "Omega-3", e: "🐟" },
+    { name: "Rainbow Soba Salad", kcal: 360, pro: 14, carb: 56, fat: 9, tag: "Fresh", e: "🥗" },
+    { name: "Turkey Taco Lettuce Cups", kcal: 310, pro: 29, carb: 14, fat: 15, tag: "Low carb", e: "🌮" },
+  ],
+  snacks: [
+    { name: "Apple Slices & Peanut Butter", kcal: 190, pro: 4, carb: 22, fat: 9, tag: "Fibre", e: "🍎" },
+    { name: "Matcha Protein Shake", kcal: 160, pro: 22, carb: 9, fat: 4, tag: "Post-workout", e: "🍵" },
+    { name: "Edamame with Sea Salt", kcal: 120, pro: 11, carb: 9, fat: 5, tag: "Plant protein", e: "🫛" },
+    { name: "Cottage Cheese & Berries", kcal: 140, pro: 14, carb: 12, fat: 3, tag: "High protein", e: "🫐" },
+    { name: "Boiled Egg & Cherry Tomatoes", kcal: 95, pro: 7, carb: 4, fat: 5, tag: "Quick", e: "🥚" },
+  ],
+  desserts: [
+    { name: "Strawberry Nice Cream", kcal: 140, pro: 2, carb: 32, fat: 1, tag: "Dairy-free", e: "🍨" },
+    { name: "Matcha Chia Pudding", kcal: 180, pro: 6, carb: 18, fat: 9, tag: "Fibre", e: "🍮" },
+    { name: "Dark Chocolate Strawberries", kcal: 120, pro: 2, carb: 14, fat: 7, tag: "Magnesium", e: "🍫" },
+    { name: "Mango Yogurt Bark", kcal: 110, pro: 7, carb: 16, fat: 2, tag: "Frozen", e: "🥭" },
+    { name: "Ube Protein Mug Cake", kcal: 210, pro: 15, carb: 26, fat: 5, tag: "High protein", e: "🧁" },
+  ],
+};
+const SWAPS = [
+  { keys: ["ice cream","icecream","gelato","sundae"], from: "Ice cream (1 cup)", fromKcal: 270, to: "Strawberry Banana Nice Cream", kcal: 140, pro: 2, carb: 32, fat: 1, e: "🍨",
+    recipe: ["Freeze 1 sliced banana and 6 strawberries overnight.", "Blend with 2 tbsp oat milk until soft-serve thick.", "Top with freeze-dried strawberry crumbs."] },
+  { keys: ["milk tea","milktea","boba","bubble tea","pearl"], from: "Brown sugar boba milk tea (large)", fromKcal: 480, to: "Iced Strawberry Matcha Latte", kcal: 120, pro: 4, carb: 16, fat: 4, e: "🍵",
+    recipe: ["Mash 3 strawberries with 1 tsp honey in a tall glass.", "Add ice and 200 ml unsweetened almond milk.", "Whisk 1 tsp matcha in 40 ml hot water and pour on top."] },
+  { keys: ["chips","crisps","nachos","potato"], from: "Potato chips (60 g bag)", fromKcal: 320, to: "Air-Fried Kale & Chickpea Crunch", kcal: 150, pro: 7, carb: 18, fat: 5, e: "🥬",
+    recipe: ["Toss kale and chickpeas with 1 tsp olive oil and salt.", "Air-fry at 180°C for 8 minutes, shaking halfway.", "Dust with smoked paprika."] },
+  { keys: ["pizza"], from: "Pepperoni pizza (2 slices)", fromKcal: 600, to: "Pita Margherita Pizzette", kcal: 290, pro: 15, carb: 36, fat: 9, e: "🍕",
+    recipe: ["Spread 2 tbsp tomato sauce on a whole-wheat pita.", "Add 30 g light mozzarella and cherry tomatoes.", "Bake 8 minutes at 200°C, finish with basil."] },
+  { keys: ["chocolate","choco","candy","kitkat"], from: "Milk chocolate bar (50 g)", fromKcal: 270, to: "Dark Chocolate Dipped Strawberries", kcal: 120, pro: 2, carb: 14, fat: 7, e: "🍓",
+    recipe: ["Melt 15 g dark chocolate (70%+).", "Dip 6 strawberries halfway.", "Chill on parchment for 10 minutes."] },
+  { keys: ["cake","cupcake","brownie","muffin"], from: "Chocolate cake slice", fromKcal: 420, to: "Ube Protein Mug Cake", kcal: 210, pro: 15, carb: 26, fat: 5, e: "🧁",
+    recipe: ["Mix 3 tbsp oat flour, 1 scoop vanilla protein, 1 tsp ube extract.", "Add 1 egg white and 3 tbsp milk, stir smooth.", "Microwave 70 seconds in a mug."] },
+  { keys: ["fries","french fries","fried"], from: "Large fries", fromKcal: 490, to: "Crispy Sweet Potato Wedges", kcal: 180, pro: 2, carb: 34, fat: 4, e: "🍠",
+    recipe: ["Cut 1 sweet potato into wedges.", "Toss with 1 tsp oil, garlic powder and salt.", "Air-fry at 200°C for 15 minutes."] },
+  { keys: ["soda","coke","softdrink","soft drink","cola"], from: "Cola (500 ml)", fromKcal: 210, to: "Sparkling Calamansi Mint Cooler", kcal: 25, pro: 0, carb: 6, fat: 0, e: "🍋",
+    recipe: ["Squeeze 4 calamansi over ice.", "Add muddled mint and a few drops of stevia.", "Top up with sparkling water."] },
+];
+const FEED = [
+  { cat: "Breakfast", name: "Matcha Overnight Oats", kcal: 340, pro: 14, carb: 48, fat: 10, e: "🍵", hgt: 130, g: ["#E6EFDD","#CFE0BF"] },
+  { cat: "Dessert", name: "Strawberry Cloud Mousse", kcal: 150, pro: 9, carb: 18, fat: 4, e: "🍓", hgt: 170, g: ["#FFE3EA","#F8C4D2"] },
+  { cat: "Lunch", name: "Chicken Inasal Grain Bowl", kcal: 520, pro: 38, carb: 52, fat: 16, e: "🍗", hgt: 115, g: ["#FFF3E3","#F7DDBF"] },
+  { cat: "Breakfast", name: "Ube Protein Pancakes", kcal: 380, pro: 26, carb: 44, fat: 9, e: "🥞", hgt: 160, g: ["#EEE4F7","#D9C6EE"] },
+  { cat: "Lunch", name: "Mediterranean Chickpea Salad", kcal: 410, pro: 16, carb: 46, fat: 17, e: "🥗", hgt: 140, g: ["#EAF2E1","#D3E3C2"] },
+  { cat: "Dessert", name: "Mango Sago Chia Cups", kcal: 170, pro: 4, carb: 30, fat: 4, e: "🥭", hgt: 120, g: ["#FFF1D6","#FBD99A"] },
+  { cat: "Breakfast", name: "Pink Pitaya Smoothie Bowl", kcal: 300, pro: 10, carb: 54, fat: 6, e: "🐉", hgt: 175, g: ["#FFE0EB","#F5A9C4"] },
+  { cat: "Lunch", name: "Tuna Poke Lettuce Wraps", kcal: 360, pro: 32, carb: 18, fat: 17, e: "🐟", hgt: 150, g: ["#E3EFF3","#C3DCE5"] },
+  { cat: "Dessert", name: "Frozen Yogurt Berry Bark", kcal: 120, pro: 7, carb: 16, fat: 2, e: "🫐", hgt: 140, g: ["#EBE6F7","#CFC6EE"] },
+  { cat: "Dessert", name: "Matcha Mochi Bites", kcal: 160, pro: 3, carb: 30, fat: 3, e: "🍡", hgt: 125, g: ["#E3EEDA","#BFD6AC"] },
+];
+const SLOTS = ["Breakfast", "Lunch", "Dinner", "Snack"];
+
+/* ---------- PCOS ---------- */
+const PCOS_OK = new Set(["Grilled Chicken Pesto Wrap", "Sinigang na Hipon & Brown Rice", "Lemon Herb Salmon & Quinoa", "Turkey Taco Lettuce Cups",
+  "Apple Slices & Peanut Butter", "Matcha Protein Shake", "Edamame with Sea Salt", "Cottage Cheese & Berries", "Boiled Egg & Cherry Tomatoes",
+  "Matcha Chia Pudding", "Dark Chocolate Strawberries", "Mango Yogurt Bark", "Ube Protein Mug Cake",
+  "Strawberry Cloud Mousse", "Chicken Inasal Grain Bowl", "Ube Protein Pancakes", "Mediterranean Chickpea Salad", "Tuna Poke Lettuce Wraps", "Frozen Yogurt Berry Bark",
+  "Spinach & Lentil Soup", "Crispy Sweet Potato Wedges"]);
+const PCOS_SYMPTOMS = ["Excess hair", "Hair thinning", "Dark skin patches", "Sugar cravings", "Oily skin"];
+const PCOS_HABITS = [["protein", "Protein at breakfast"], ["move", "30 minutes of movement"], ["walk", "10-minute walk after a meal"], ["sleep", "7+ hours of sleep"], ["meds", "Meds or supplements taken"]];
+const PCOS_TIPS = [
+  ["Salad", "Pair carbs with protein, fibre or healthy fat to keep blood sugar steady, like rice with fish and veggies."],
+  ["Wheat", "Choose slower carbs: brown or red rice, kamote, oats, beans and whole-grain bread."],
+  ["Fish", "Anti-inflammatory foods help: fatty fish, leafy greens, berries, nuts and olive oil."],
+  ["Dumbbell", "Strength training 2 to 3 times a week and a short walk after meals improve insulin sensitivity."],
+  ["Moon", "Sleep 7 to 9 hours and keep regular meal times. Stress and poor sleep worsen PCOS symptoms."],
+];
+const PCOS_FOODS = [
+  { name: "Sinigang na Hipon & Brown Rice", kcal: 390, pro: 28, carb: 48, fat: 8, e: "🍲" },
+  { name: "Grilled Chicken Pesto Wrap", kcal: 430, pro: 34, carb: 38, fat: 15, e: "🌯" },
+  { name: "Matcha Chia Pudding", kcal: 180, pro: 6, carb: 18, fat: 9, e: "🍮" },
+];
+
+/* ---------- cycle data ---------- */
+const PHASES = {
+  menstrual: { name: "Period", emoji: "🌸", col: "#D96B8A", soft: "#FFE3EA",
+    feel: "Energy is at its lowest. Rest, warmth and gentle movement help.",
+    eat: "Iron and vitamin C replace what you lose; warm foods soothe cramps.",
+    move: "Gentle yoga, stretching, slow walks",
+    foods: [{ name: "Spinach & Lentil Soup", kcal: 320, pro: 18, carb: 44, fat: 7, e: "🍲" }, { name: "Dark Chocolate Strawberries", kcal: 120, pro: 2, carb: 14, fat: 7, e: "🍫" }] },
+  follicular: { name: "Follicular", emoji: "🌱", col: "#7A9E65", soft: "#E6EFDD",
+    feel: "Oestrogen rises, so mood and energy climb. A great week to try something new.",
+    eat: "Light, fresh meals with lean protein and fermented foods.",
+    move: "Cardio, dance classes, trying new workouts",
+    foods: [{ name: "Rainbow Soba Salad", kcal: 360, pro: 14, carb: 56, fat: 9, e: "🥗" }, { name: "Matcha Overnight Oats", kcal: 340, pro: 14, carb: 48, fat: 10, e: "🍵" }] },
+  ovulation: { name: "Ovulation", emoji: "✨", col: "#C98B2E", soft: "#FFF1D6",
+    feel: "Peak energy and confidence. Some people feel a one-sided twinge.",
+    eat: "Fibre and antioxidants: berries, leafy greens, whole grains.",
+    move: "Strength training, HIIT, your hardest sessions",
+    foods: [{ name: "Pink Pitaya Smoothie Bowl", kcal: 300, pro: 10, carb: 54, fat: 6, e: "🐉" }, { name: "Salmon Poke Bowl", kcal: 558, pro: 32, carb: 62, fat: 20, e: "🍣" }] },
+  luteal: { name: "Luteal", emoji: "🌙", col: "#8C6BB1", soft: "#EEE4F7",
+    feel: "Progesterone rises. Cravings, bloating and mood dips (PMS) may show up.",
+    eat: "Magnesium and complex carbs keep cravings calm; go easy on salt.",
+    move: "Pilates, swimming, steady walks",
+    foods: [{ name: "Crispy Sweet Potato Wedges", kcal: 180, pro: 2, carb: 34, fat: 4, e: "🍠" }, { name: "Matcha Chia Pudding", kcal: 180, pro: 6, carb: 18, fat: 9, e: "🍮" }] },
+};
+const SYMPTOMS = ["Cramps", "Bloating", "Headache", "Acne", "Cravings", "Fatigue", "Tender breasts", "Back pain", "Spotting"];
+const MOODS = [["😊","Happy"],["😌","Calm"],["😢","Sad"],["😤","Irritable"],["😰","Anxious"],["🥱","Tired"]];
+const FLOWS = ["None", "Light", "Medium", "Heavy"];
+
+function cycleInfo(periods, cycleLen, periodLen) {
+  if (!periods.length) return null;
+  const last = [...periods].sort().pop();
+  const day = diff(last, TODAY) + 1;
+  const next = addDays(last, cycleLen);
+  const ovu = addDays(next, -14);
+  const ovuDay = cycleLen - 13;
+  const phase = day <= periodLen ? "menstrual" : day < ovuDay - 1 ? "follicular" : day <= ovuDay + 1 ? "ovulation" : "luteal";
+  const s = [...periods].sort(), gaps = [];
+  for (let i = 1; i < s.length; i++) { const g = diff(s[i - 1], s[i]); if (g >= 15 && g <= 120) gaps.push(g); }
+  const lo = gaps.length >= 2 ? Math.min(...gaps) : cycleLen - 7, hi = gaps.length >= 2 ? Math.max(...gaps) : cycleLen + 10;
+  const winStart = addDays(last, Math.max(lo, 15)), winEnd = addDays(last, Math.max(hi, lo + 3));
+  return { last, day, next, ovu, fertStart: addDays(ovu, -5), fertEnd: addDays(ovu, 1), phase, until: diff(TODAY, next), gaps, winStart, winEnd, untilWin: diff(TODAY, winStart) };
+}
+
+/* ---------- defaults ---------- */
+function defaults() {
+  return {
+    day: TODAY, goal: 1800, water: 4, streakBase: 6,
+    log: [
+      { id: 1, name: "Berry Yogurt Parfait", kcal: 287, pro: 20.5, carb: 38, fat: 5, slot: "Breakfast", time: "7:40 AM", e: "🍓", sample: true },
+      { id: 2, name: "Chicken Adobo & Garlic Rice", kcal: 600, pro: 33, carb: 59, fat: 26, slot: "Lunch", time: "12:15 PM", e: "🍗", sample: true },
+    ],
+    periods: [addDays(TODAY, -38), addDays(TODAY, -9)], examplePeriods: true,
+    cycleLen: 29, periodLen: 5, dayLogs: {}, chat: [], pcos: false, habits: {},
+  };
+}
+
+/* ---------- shared bits ---------- */
+function MacroPill({ label, value, tone }) {
+  const tones = { p: "bg-[#FFE3EA] text-[#B04A6A]", c: "bg-[#E6EFDD] text-[#4E6E3D]", f: "bg-[#FFF1D6] text-[#8A6220]" };
+  return html`<span className=${"num inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold " + tones[tone]}>${label} ${Math.round(value)}g</span>`;
+}
+function Chip({ on, onClick, children, tone = "matcha", small }) {
+  const onC = tone === "berry" ? "bg-[#D96B8A] text-white" : "bg-[#7A9E65] text-white";
+  const offC = tone === "berry" ? "bg-white/80 text-[#B04A6A]" : "bg-white/80 text-[#5E7F4C]";
+  return html`<button onClick=${onClick} aria-pressed=${!!on}
+    className=${"rounded-full font-bold transition active:scale-95 " + (small ? "px-2.5 py-1 text-xs " : "px-3.5 py-1.5 text-sm ") + (on ? onC + " shadow" : offC)}>${children}</button>`;
+}
+function PageTitle({ eyebrow, title, right }) {
+  return html`<div className="mb-4 flex items-end justify-between gap-3">
+    <div className="min-w-0"><div className="eyebrow">${eyebrow}</div><h1 className="text-[30px] font-semibold leading-tight">${title}</h1></div>${right}</div>`;
+}
+
+function Ring({ eaten, goal, protein, proteinGoal }) {
+  const R = 86, r = 64, C = 2 * Math.PI * R, c = 2 * Math.PI * r;
+  const pct = Math.min(eaten / goal, 1), overPct = Math.min(Math.max(eaten - goal, 0) / goal, 1);
+  const pPct = Math.min(protein / proteinGoal, 1), left = goal - eaten;
+  return html`
+    <div className="relative w-[168px] shrink-0 aspect-square">
+      <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90" role="img" aria-label=${`${eaten} of ${goal} kcal eaten`}>
+        <defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#A6C890"/><stop offset="1" stopColor="#7A9E65"/></linearGradient></defs>
+        <circle cx="100" cy="100" r=${R} fill="none" stroke="#EEF3E8" strokeWidth="15"/>
+        <circle cx="100" cy="100" r=${R} fill="none" stroke="url(#mg)" strokeWidth="15" strokeLinecap="round" strokeDasharray=${C} strokeDashoffset=${C * (1 - pct)} style=${{ transition: "stroke-dashoffset .7s ease" }}/>
+        ${overPct > 0 && html`<circle cx="100" cy="100" r=${R} fill="none" stroke="#D96B8A" strokeWidth="15" strokeLinecap="round" strokeDasharray=${C} strokeDashoffset=${C * (1 - overPct)}/>`}
+        <circle cx="100" cy="100" r=${r} fill="none" stroke="#FFE6EC" strokeWidth="10"/>
+        <circle cx="100" cy="100" r=${r} fill="none" stroke="#F4A2B8" strokeWidth="10" strokeLinecap="round" strokeDasharray=${c} strokeDashoffset=${c * (1 - pPct)} style=${{ transition: "stroke-dashoffset .7s ease" }}/>
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <div className="eyebrow !text-[10px]">${left >= 0 ? "kcal left" : "kcal over"}</div>
+        <div className=${"num font-display text-[34px] font-semibold leading-none " + (left >= 0 ? "text-[#5E7F4C]" : "text-[#D96B8A]")}>${Math.abs(left).toLocaleString()}</div>
+        <div className="num mt-1 text-[11px] font-bold text-[#857B78]">${eaten.toLocaleString()} / ${goal.toLocaleString()}</div>
+      </div>
+    </div>`;
+}
+function Cup({ filled, onClick, i }) {
+  return html`<button onClick=${onClick} aria-label=${`Set water to ${i + 1} cups`} aria-pressed=${filled} className="flex justify-center rounded-xl py-1 active:scale-90 transition">
+    <svg width="30" height="38" viewBox="0 0 34 42" aria-hidden="true">
+      <defs><clipPath id=${"cup" + i}><path d="M5 6 H29 L26 38 Q25.6 40 23.6 40 H10.4 Q8.4 40 8 38 Z"/></clipPath></defs>
+      <rect x="0" y=${filled ? 12 : 42} width="34" height="32" fill="#9CBF86" clipPath=${`url(#cup${i})`} style=${{ transition: "y .35s ease" }}/>
+      ${filled && html`<circle cx="13" cy="24" r="1.6" fill="#FDFBF7" opacity=".8"/>`}
+      <path d="M5 6 H29 L26 38 Q25.6 40 23.6 40 H10.4 Q8.4 40 8 38 Z" fill="none" stroke=${filled ? "#5E7F4C" : "#E3C9CF"} strokeWidth="2"/>
+      <path d="M20 2 L23 6" stroke=${filled ? "#D96B8A" : "#E3C9CF"} strokeWidth="2.2" strokeLinecap="round"/>
+    </svg></button>`;
+}
+
+/* ---------- HOME ---------- */
+function Home({ st, set, totals, macroGoal, cyc, glow, onTab, removeLog }) {
+  const [editGoal, setEditGoal] = useState(false);
+  const ph = cyc && PHASES[cyc.phase];
+  const hour = new Date().getHours();
+  const hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  return html`<div className="flex flex-col gap-4">
+    <${PageTitle} eyebrow=${parseD(TODAY).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })} title=${hello + ", gorgeous"}
+      right=${html`<div className="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-[#A6C890] to-[#F4A2B8] text-white shadow"><${Icon} name="Leaf" size=${20}/></div>`}/>
+
+    <div className="glass rounded-[28px] p-4 flex items-center gap-4">
+      <${Ring} eaten=${totals.kcal} goal=${st.goal} protein=${totals.pro} proteinGoal=${macroGoal.pro}/>
+      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+        ${[["Protein", totals.pro, macroGoal.pro, "#F4A2B8"], ["Carbs", totals.carb, macroGoal.carb, "#9CBF86"], ["Fat", totals.fat, macroGoal.fat, "#F2C46D"]].map(([l, v, g, col]) => html`
+          <div key=${l}><div className="mb-0.5 flex justify-between text-xs font-bold"><span>${l}</span><span className="num text-[#857B78]">${Math.round(v)}/${g}g</span></div>
+          <div className="h-2 overflow-hidden rounded-full bg-[#F3ECEA]"><div className="h-full rounded-full" style=${{ width: Math.min(v / g * 100, 100) + "%", background: col, transition: "width .6s ease" }}></div></div></div>`)}
+        ${editGoal
+          ? html`<input id="goal" type="number" inputMode="numeric" min="1000" max="4000" step="50" defaultValue=${st.goal} autoFocus aria-label="Daily calorie goal"
+              onBlur=${e => { const v = parseInt(e.target.value, 10); if (v >= 1000 && v <= 4000) set({ goal: v }); setEditGoal(false); }}
+              onKeyDown=${e => e.key === "Enter" && e.target.blur()} className="num w-full rounded-full border border-[#7A9E65]/50 bg-white px-3 py-1 text-sm font-bold outline-none"/>`
+          : html`<button onClick=${() => setEditGoal(true)} className="num flex items-center justify-center gap-1 rounded-full bg-[#E6EFDD] px-3 py-1 whitespace-nowrap text-xs font-bold text-[#4E6E3D]">Goal ${st.goal.toLocaleString()} <${Icon} name="Pencil" size=${11}/></button>`}
+      </div>
+    </div>
+
+    ${ph && html`<button onClick=${() => onTab("cycle")} className="glass flex items-center gap-3 rounded-[24px] p-4 text-left" style=${{ background: `linear-gradient(120deg, rgba(255,255,255,.75), ${ph.soft})` }}>
+      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/80 text-2xl" aria-hidden="true">${ph.emoji}</div>
+      <div className="min-w-0 flex-1">
+        <div className="eyebrow" style=${{ color: st.pcos ? "#8C6BB1" : ph.col }}>${st.pcos ? "PCOS mode · cycle" : `Cycle day ${cyc.day} · ${ph.name}`}</div>
+        <div className="font-display text-lg font-semibold leading-snug">${st.pcos ? `Day ${cyc.day} since your last period` : cyc.until > 0 ? `Period in ${cyc.until} day${cyc.until === 1 ? "" : "s"}` : cyc.until === 0 ? "Period expected today" : `Period ${-cyc.until} day${cyc.until === -1 ? "" : "s"} late`}</div>
+        <div className="truncate text-xs text-[#857B78]">${st.pcos ? `Next period likely ${fmtD(cyc.winStart)} – ${fmtD(cyc.winEnd)}` : ph.eat}</div>
+      </div><${Icon} name="ChevronRight" size=${18} className="text-[#B8AAA8]"/></button>`}
+
+    ${st.pcos && html`<div className="glass rounded-[24px] p-4" style=${{ background: "linear-gradient(150deg, rgba(255,255,255,.75), #EEE4F7)" }}>
+      <div className="mb-2 flex items-center justify-between"><div className="eyebrow flex items-center gap-1 !text-[#8C6BB1]"><${Icon} name="Sprout" size=${12}/> PCOS habits today</div>
+        <span className="num font-display font-semibold text-[#8C6BB1]">${PCOS_HABITS.filter(([k]) => (st.habits || {})[k]).length}/${PCOS_HABITS.length}</span></div>
+      <div className="flex flex-col gap-1.5">${PCOS_HABITS.map(([k, l]) => { const on = !!(st.habits || {})[k]; return html`<button key=${k} role="checkbox" aria-checked=${on}
+        onClick=${() => set(s => ({ habits: { ...(s.habits || {}), [k]: !on } }))}
+        className=${"flex items-center gap-2.5 rounded-2xl px-3 py-2 text-left text-sm font-bold transition " + (on ? "bg-[#E6EFDD] text-[#4E6E3D]" : "bg-white/80 text-[#3D3A36]")}>
+        <span className=${"grid h-5 w-5 shrink-0 place-items-center rounded-full " + (on ? "bg-[#7A9E65] text-white" : "border-2 border-[#D9CBE8]")}>${on && html`<${Icon} name="Check" size=${12} strokeWidth=${3}/>`}</span>${l}</button>`; })}</div>
+      <p className="mt-2 text-xs text-[#857B78]">Small daily habits help insulin, energy and cycle regularity. Progress, not perfection.</p>
+    </div>`}
+
+    <div className="grid grid-cols-2 gap-3">
+      <div className="glass rounded-[24px] p-3.5">
+        <div className="flex items-center justify-between"><div className="eyebrow flex items-center gap-1"><${Icon} name="Droplet" size=${12}/> Water</div>
+          <span className="num font-display font-semibold text-[#5E7F4C]">${st.water}<span className="text-xs text-[#857B78]">/8</span></span></div>
+        <div className="mt-1 grid grid-cols-4">
+          ${Array.from({ length: 8 }, (_, i) => html`<${Cup} key=${i} i=${i} filled=${i < st.water} onClick=${() => set({ water: st.water === i + 1 ? i : i + 1 })}/>`)}
+        </div>
+      </div>
+      <div className="glass rounded-[24px] p-3.5" style=${{ background: "linear-gradient(140deg, rgba(255,255,255,.75), #FFE3EA)" }}>
+        <div className="eyebrow flex items-center gap-1"><${Icon} name="Flame" size=${12}/> Glow streak</div>
+        <div className="flex items-baseline gap-1"><span className="num font-display text-[40px] font-semibold leading-none text-[#D96B8A]">${glow.streak}</span><span className="text-sm font-bold text-[#B04A6A]">days</span></div>
+        <ul className="mt-1.5 space-y-1">
+          ${glow.checks.map(c => html`<li key=${c.t} className=${"flex items-center gap-1.5 text-[11px] font-bold " + (c.ok ? "text-[#4E6E3D]" : "text-[#857B78]")}>
+            <span className=${"grid h-4 w-4 shrink-0 place-items-center rounded-full " + (c.ok ? "bg-[#7A9E65] text-white" : "border-2 border-[#E3C9CF]")}>${c.ok && html`<${Icon} name="Check" size=${10} strokeWidth=${3}/>`}</span>${c.t}</li>`)}
+        </ul>
+      </div>
+    </div>
+
+    <div className="glass rounded-[28px] p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-lg font-semibold">Today's meals</h2>
+        <button onClick=${() => onTab("snap")} className="flex items-center gap-1 rounded-full bg-[#7A9E65] px-3 py-1.5 text-xs font-bold text-white"><${Icon} name="Camera" size=${14}/> Snap</button>
+      </div>
+      ${st.log.length === 0
+        ? html`<div className="rounded-2xl border-2 border-dashed border-[#F4A2B8]/50 p-5 text-center text-sm text-[#857B78]">Nothing logged yet. Snap a meal or pick one from the Eat tab.</div>`
+        : html`<div className="flex flex-col gap-3">${SLOTS.filter(s => st.log.some(x => x.slot === s)).map(s => html`<div key=${s}>
+            <div className="eyebrow mb-1.5 flex justify-between"><span>${s}</span><span className="num">${st.log.filter(x => x.slot === s).reduce((a, x) => a + x.kcal, 0)} kcal</span></div>
+            <ul className="flex flex-col gap-2">${st.log.filter(x => x.slot === s).map(x => html`<li key=${x.id} className="pop flex items-center gap-3 rounded-2xl bg-white/80 px-3 py-2.5">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FFF0F3] text-xl" aria-hidden="true">${x.e || "🍽️"}</span>
+              <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold">${x.name}</div>
+                <div className="num text-[11px] text-[#857B78]">${x.time} · P${Math.round(x.pro)} C${Math.round(x.carb)} F${Math.round(x.fat)}${x.sample ? " · example" : ""}</div></div>
+              <span className="num text-sm font-extrabold text-[#D96B8A]">${x.kcal}</span>
+              <button onClick=${() => removeLog(x.id)} aria-label=${"Remove " + x.name} className="grid h-8 w-8 place-items-center rounded-full text-[#B8AAA8] active:bg-[#FFF0F3]"><${Icon} name="Trash2" size=${15}/></button>
+            </li>`)}</ul></div>`)}</div>`}
+    </div>
+  </div>`;
+}
+
+/* ---------- SNAP ---------- */
+function Snap({ sample, onLog, pcos }) {
+  const [photo, setPhoto] = useState(null);
+  const [phase, setPhase] = useState("idle");
+  const [result, setResult] = useState(null);
+  const [portion, setPortion] = useState(1);
+  const [slot, setSlot] = useState(slotNow());
+  const [note, setNote] = useState("");
+  const [source, setSource] = useState("demo");
+  const fileRef = useRef(null);
+
+  function demo(scan, img, msg) {
+    setPhoto(img); setPhase("scanning"); setResult(null); setPortion(1); setNote(msg || ""); setSource("demo");
+    setTimeout(() => { setResult(scan); setPhase("done"); }, 1400);
+  }
+  async function onFile(e) {
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    const img = await new Promise(res => { const rd = new FileReader(); rd.onload = () => res(rd.result); rd.readAsDataURL(f); });
+    const lower = f.name.toLowerCase();
+    const guess = SCANS.find(s => s.keys.some(k => lower.includes(k))) || SCANS[Math.floor(Math.random() * SCANS.length)];
+    const lim = sample ? await sample.limits().catch(() => null) : null;
+    if (!sample || !lim || !lim.images) return demo(guess, img, "AI vision isn't available in this view, so this is a sample match.");
+    setPhoto(img); setPhase("scanning"); setResult(null); setPortion(1); setNote(""); setSource("ai");
+    try {
+      const r = await sample.json('You are a friendly nutrition scanner. Look at this meal photo and estimate what is in it. Reply with only JSON: {"food": true, "name": "short meal name", "emoji": "one food emoji", "items": [{"n": "ingredient", "p": "portion e.g. 1 cup · 150 g", "kcal": 0, "pro": 0, "carb": 0, "fat": 0}], "note": "one warm, encouraging sentence with one practical tip"}. Use realistic Filipino or international portions, numbers in kcal and grams. If the photo shows no food, reply {"food": false}.' + (pcos ? " She has PCOS: in the note, gently say how balanced this meal is for blood sugar (protein, fibre, carb type). Never mention weight." : ""), { images: [f] });
+      if (!r || r.food === false || !Array.isArray(r.items) || !r.items.length) { setPhase("idle"); setPhoto(img); setNote("I couldn't spot any food in that photo. Try a clearer shot of your plate."); return; }
+      const items = r.items.slice(0, 10).map(i => ({ n: String(i.n || "Item").slice(0, 60), p: String(i.p || "").slice(0, 40), kcal: Math.max(0, +i.kcal || 0), pro: Math.max(0, +i.pro || 0), carb: Math.max(0, +i.carb || 0), fat: Math.max(0, +i.fat || 0) }));
+      setResult({ name: String(r.name || "Your meal").slice(0, 60), emoji: String(r.emoji || "🍽️").slice(0, 4), items, note: String(r.note || "").slice(0, 240) });
+      setPhase("done");
+    } catch (err) {
+      if (err && err.code === "cancelled") { setPhase("idle"); return; }
+      demo(guess, img, "The AI scan didn't go through, so this is a sample match instead.");
+    }
+  }
+  const tot = result && { kcal: Math.round(sum(result.items, "kcal") * portion), pro: sum(result.items, "pro") * portion, carb: sum(result.items, "carb") * portion, fat: sum(result.items, "fat") * portion };
+
+  return html`<div className="flex flex-col gap-4">
+    <${PageTitle} eyebrow="Snap-to-log" title="Food scanner"/>
+    <div className="relative grid aspect-[4/3] max-w-full place-items-center overflow-hidden rounded-[28px] bg-[#FFF0F3] shadow-inner">
+      ${photo ? html`<img src=${photo} alt="Your meal photo" className="h-full w-full object-cover"/>`
+        : result ? html`<div className="text-8xl" aria-hidden="true">${result.emoji}</div>`
+        : phase === "scanning" ? html`<div className="text-6xl animate-pulse" aria-hidden="true">🍽️</div>`
+        : html`<div className="px-6 text-center"><div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-full bg-white/85 text-[#D96B8A] shadow"><${Icon} name="Camera" size=${28}/></div>
+            <p className="font-display text-lg">Snap or upload your plate</p><p className="text-sm text-[#857B78]">or try a sample meal below</p></div>`}
+      ${phase === "scanning" && html`<div className="absolute inset-0 bg-[#7A9E65]/10"><div className="scanline"></div>
+        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[#5E7F4C]"><${Icon} name="ScanLine" size=${14}/> ${source === "ai" ? "AI is reading your plate…" : "Detecting ingredients…"}</div></div>`}
+    </div>
+    <input ref=${fileRef} id="meal-photo" type="file" accept="image/*" capture="environment" className="hidden" onChange=${onFile}/>
+    <button onClick=${() => fileRef.current && fileRef.current.click()} disabled=${phase === "scanning"}
+      className="flex items-center justify-center gap-2 rounded-full bg-[#7A9E65] px-5 py-4 font-display text-lg font-medium text-white shadow-lg shadow-[#7A9E65]/30 active:scale-[.98] disabled:opacity-60">
+      <${Icon} name="Camera" size=${20}/> Snap Meal</button>
+    <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+      ${SCANS.map(s => html`<button key=${s.id} onClick=${() => demo(s, null)} className="shrink-0 rounded-full border border-[#F4A2B8]/60 bg-white/75 px-3 py-1.5 text-sm font-bold text-[#B04A6A] active:bg-[#FFF0F3]">${s.emoji} ${s.name}</button>`)}
+    </div>
+    ${note && phase !== "scanning" && html`<p className="rounded-2xl bg-[#FFF1D6] px-3 py-2 text-xs font-bold text-[#8A6220]">${note}</p>`}
+
+    ${phase === "done" && result && html`<div className="glass pop flex flex-col gap-3.5 rounded-[28px] p-4" aria-live="polite">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0"><div className="eyebrow flex items-center gap-1 !text-[#7A9E65]"><${Icon} name="CircleCheck" size=${13}/> ${source === "ai" ? "AI estimate" : "Demo scan"}</div>
+          <h2 className="text-xl font-semibold leading-tight">${result.name}</h2></div>
+        <div className="text-right"><div className="num font-display text-3xl font-semibold text-[#D96B8A]">${tot.kcal}</div><div className="eyebrow">kcal</div></div>
+      </div>
+      <ul className="divide-y divide-[#F1E4E4] rounded-2xl bg-white/80">
+        ${result.items.map((it, i) => html`<li key=${i} className="flex items-center justify-between gap-3 px-3 py-2.5">
+          <div className="min-w-0"><div className="text-sm font-bold">${it.n}</div><div className="text-xs text-[#857B78]">${it.p}${portion !== 1 ? ` × ${portion}` : ""}</div></div>
+          <div className="num shrink-0 text-sm font-bold">${Math.round(it.kcal * portion)} kcal</div></li>`)}
+      </ul>
+      <div className="flex flex-wrap gap-1.5"><${MacroPill} label="Protein" value=${tot.pro} tone="p"/><${MacroPill} label="Carbs" value=${tot.carb} tone="c"/><${MacroPill} label="Fat" value=${tot.fat} tone="f"/></div>
+      ${pcos && html`<div className=${"rounded-2xl px-3 py-2 text-xs font-bold " + (tot.pro >= 15 && tot.carb <= 70 ? "bg-[#EEE4F7] text-[#6E4F94]" : "bg-[#FFF1D6] text-[#8A6220]")}>
+        ${tot.pro >= 15 && tot.carb <= 70 ? "🌿 Blood-sugar friendly: good protein with moderate carbs." : "🌿 PCOS tip: add protein or veggies, or eat the carbs last, to soften the sugar spike."}</div>`}
+      <div className="flex items-center gap-1.5"><span className="eyebrow mr-1">Portion</span>${[0.5, 1, 1.5, 2].map(p => html`<${Chip} key=${p} small on=${portion === p} onClick=${() => setPortion(p)}>${p}×<//>`)}</div>
+      ${result.note && html`<div className="flex gap-2 rounded-2xl bg-[#E6EFDD]/75 p-3 text-sm text-[#4E6E3D]"><${Icon} name="Leaf" size=${18} className="mt-0.5 shrink-0"/><span>${result.note}</span></div>`}
+      <div className="flex flex-wrap gap-1.5">${SLOTS.map(s => html`<${Chip} key=${s} small tone="berry" on=${slot === s} onClick=${() => setSlot(s)}>${s}<//>`)}</div>
+      <button onClick=${() => { onLog({ name: result.name, kcal: tot.kcal, pro: tot.pro, carb: tot.carb, fat: tot.fat, e: result.emoji, slot }); setPhase("idle"); setPhoto(null); setResult(null); setNote(""); }}
+        className="flex items-center justify-center gap-1.5 rounded-full bg-[#7A9E65] px-4 py-3 font-bold text-white active:scale-[.98]"><${Icon} name="Plus" size=${17}/> Log to ${slot}</button>
+    </div>`}
+  </div>`;
+}
+
+/* ---------- CYCLE ---------- */
+function Cycle({ st, set, cyc, onLog }) {
+  const [month, setMonth] = useState(() => { const d = parseD(TODAY); return new Date(d.getFullYear(), d.getMonth(), 1); });
+  const [sel, setSel] = useState(TODAY);
+  const ph = cyc && PHASES[cyc.phase];
+  const L = st.dayLogs[sel] || {};
+  const setLog = patch => set({ dayLogs: { ...st.dayLogs, [sel]: { ...L, ...patch } } });
+  const isPeriodStart = st.periods.includes(sel);
+
+  function kind(ds) {
+    const inPeriod = st.periods.some(p => { const k = diff(p, ds); return k >= 0 && k < st.periodLen; }) || (st.dayLogs[ds] && st.dayLogs[ds].flow && st.dayLogs[ds].flow !== "None");
+    if (inPeriod) return "period";
+    if (!cyc || ds < TODAY) return "";
+    if (st.pcos) return ds >= cyc.winStart && ds <= cyc.winEnd ? "predicted" : "";
+    for (let k = 0; k < 3; k++) {
+      const start = addDays(cyc.next, k * st.cycleLen), o = addDays(cyc.ovu, k * st.cycleLen);
+      const dp = diff(start, ds); if (dp >= 0 && dp < st.periodLen) return "predicted";
+      if (ds === o) return "ovu";
+      const df = diff(o, ds); if (df >= -5 && df <= 1) return "fertile";
+    }
+    return "";
+  }
+  const first = month.getDay(), days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const cells = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => iso(new Date(month.getFullYear(), month.getMonth(), i + 1)))];
+  const togglePeriodStart = () => {
+    const periods = isPeriodStart ? st.periods.filter(p => p !== sel) : [...st.periods.filter(p => Math.abs(diff(p, sel)) >= 10), sel].sort();
+    set({ periods, examplePeriods: false });
+  };
+  const toggleSym = s => setLog({ symptoms: (L.symptoms || []).includes(s) ? L.symptoms.filter(x => x !== s) : [...(L.symptoms || []), s] });
+
+  return html`<div className="flex flex-col gap-4">
+    <${PageTitle} eyebrow="Cycle tracker" title="My cycle"/>
+    <button role="switch" aria-checked=${!!st.pcos} onClick=${() => set(s => ({ pcos: !s.pcos, cycleLen: s.pcos ? Math.min(s.cycleLen, 40) : s.cycleLen }))} className="glass flex items-center gap-3 rounded-[24px] p-3.5 text-left">
+      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#EEE4F7] text-[#8C6BB1]"><${Icon} name="Sprout" size=${20}/></div>
+      <div className="min-w-0 flex-1"><div className="text-sm font-bold">PCOS mode</div><div className="text-xs text-[#857B78]">For PCOS or irregular cycles: wider predictions, PCOS symptoms, habits and food tips</div></div>
+      <span className=${"relative h-7 w-12 shrink-0 rounded-full transition " + (st.pcos ? "bg-[#7A9E65]" : "bg-[#E3D9D7]")}><span className=${"absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all " + (st.pcos ? "left-[22px]" : "left-0.5")}></span></span>
+    </button>
+    ${st.examplePeriods && html`<p className="rounded-2xl bg-[#FFF1D6] px-3 py-2 text-xs font-bold text-[#8A6220]">These dates are an example. Tap the day your last period started, then "Period started this day".</p>`}
+
+    ${cyc && st.pcos ? html`<div className="glass rounded-[30px] p-5 text-center" style=${{ background: "radial-gradient(circle at 50% 0%, #EEE4F7, rgba(255,255,255,.7) 70%)" }}>
+      <div className="eyebrow !text-[#8C6BB1]">🌿 PCOS mode</div>
+      <div className="num font-display text-[56px] font-semibold leading-none text-[#8C6BB1]">${cyc.day}</div>
+      <div className="font-display text-lg font-medium">days since your last period</div>
+      <div className="num mt-1 text-sm text-[#857B78]">${cyc.untilWin > 0 ? `Next period likely ${fmtD(cyc.winStart)} – ${fmtD(cyc.winEnd)}` : TODAY <= cyc.winEnd ? `You're in your likely window, until ${fmtD(cyc.winEnd)}` : "Past your usual range"}</div>
+      ${cyc.gaps.length > 0 && html`<div className="num mt-1 text-xs text-[#857B78]">Your logged cycles: ${cyc.gaps.join(", ")} days</div>`}
+      ${cyc.day > 90 ? html`<p className="mx-auto mt-3 max-w-xs rounded-2xl bg-white/85 p-2.5 text-xs font-bold text-[#B04A6A]">It's been over 3 months. Please book a check-up with an OB-GYN; long gaps with PCOS should be looked at.</p>`
+        : cyc.day > 45 ? html`<p className="mx-auto mt-3 max-w-xs rounded-2xl bg-white/85 p-2.5 text-xs font-bold text-[#8A6220]">Long gaps are common with PCOS. If there's any chance of pregnancy, take a test, and keep logging so your doctor can see the pattern.</p>` : null}
+      <p className="mx-auto mt-3 max-w-xs text-[11px] text-[#857B78]">With PCOS, ovulation is hard to predict from dates, so fertile days are hidden. LH tests or your doctor can help.</p>
+    </div>` : cyc ? html`<div className="glass relative overflow-hidden rounded-[30px] p-5 text-center" style=${{ background: `radial-gradient(circle at 50% 0%, ${ph.soft}, rgba(255,255,255,.7) 70%)` }}>
+      <div className="eyebrow" style=${{ color: ph.col }}>${ph.emoji} ${ph.name} phase</div>
+      <div className="font-display text-[56px] font-semibold leading-none" style=${{ color: ph.col }}><span className="num">${cyc.until > 0 ? cyc.until : Math.abs(cyc.until)}</span></div>
+      <div className="font-display text-lg font-medium">${cyc.until > 0 ? "days until your period" : cyc.until === 0 ? "period expected today" : "days late"}</div>
+      <div className="num mt-1 text-sm text-[#857B78]">Cycle day ${cyc.day} of ~${st.cycleLen} · next ${fmtD(cyc.next)} · fertile ${fmtD(cyc.fertStart)}–${fmtD(cyc.fertEnd)}</div>
+      ${cyc.until < -7 && html`<p className="mx-auto mt-3 max-w-xs rounded-2xl bg-white/80 p-2.5 text-xs font-bold text-[#B04A6A]">A week or more late? Stress, travel and illness can shift a cycle. If you could be pregnant, take a test, and talk to Dr. Bloom or a doctor.</p>`}
+    </div>` : html`<div className="glass rounded-[28px] p-5 text-center text-sm text-[#857B78]">Tap the day your last period started to begin tracking.</div>`}
+
+    <div className="glass rounded-[28px] p-4">
+      <div className="mb-2 flex items-center justify-between">
+        <button onClick=${() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} aria-label="Previous month" className="grid h-9 w-9 place-items-center rounded-full bg-white/80"><${Icon} name="ChevronLeft" size=${18}/></button>
+        <div className="font-display text-lg font-semibold">${month.toLocaleDateString([], { month: "long", year: "numeric" })}</div>
+        <button onClick=${() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} aria-label="Next month" className="grid h-9 w-9 place-items-center rounded-full bg-white/80"><${Icon} name="ChevronRight" size=${18}/></button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center">
+        ${["S","M","T","W","T","F","S"].map((d, i) => html`<div key=${i} className="eyebrow py-1 !text-[10px]">${d}</div>`)}
+        ${cells.map((ds, i) => {
+          if (!ds) return html`<div key=${"e" + i}></div>`;
+          const k = kind(ds), isT = ds === TODAY, isS = ds === sel, hasLog = st.dayLogs[ds] && ((st.dayLogs[ds].symptoms || []).length || st.dayLogs[ds].mood);
+          const cls = k === "period" ? "bg-[#D96B8A] text-white" : k === "predicted" ? "border-2 border-dashed border-[#F4A2B8] text-[#B04A6A]" : k === "ovu" ? "bg-[#7A9E65] text-white" : k === "fertile" ? "bg-[#E6EFDD] text-[#4E6E3D]" : "text-[#3D3A36]";
+          return html`<button key=${ds} onClick=${() => setSel(ds)} aria-label=${fmtD(ds, { month: "long", day: "numeric" }) + (k ? ", " + k : "")} aria-pressed=${isS}
+            className=${"num relative mx-auto grid aspect-square w-full max-w-[40px] place-items-center rounded-full text-sm font-bold transition " + cls + (isS ? " ring-2 ring-[#3D3A36] ring-offset-1" : "") + (isT && !isS ? " ring-2 ring-[#F4A2B8]" : "")}>
+            ${parseD(ds).getDate()}${hasLog && html`<span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-current opacity-70"></span>`}</button>`;
+        })}
+      </div>
+      <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] font-bold text-[#857B78]">
+        <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-full bg-[#D96B8A]"></span>Period</span>
+        <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-full border-2 border-dashed border-[#F4A2B8]"></span>Predicted</span>
+        <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-full bg-[#E6EFDD]"></span>Fertile</span>
+        <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-full bg-[#7A9E65]"></span>Ovulation</span>
+      </div>
+    </div>
+
+    <div className="glass flex flex-col gap-3 rounded-[28px] p-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">${sel === TODAY ? "Today" : fmtD(sel, { weekday: "short", month: "short", day: "numeric" })}</h2>
+        <button onClick=${togglePeriodStart} className=${"rounded-full px-3 py-1.5 text-xs font-bold " + (isPeriodStart ? "bg-[#D96B8A] text-white" : "bg-[#FFE3EA] text-[#B04A6A]")}>
+          ${isPeriodStart ? "✓ Period started" : "Period started this day"}</button>
+      </div>
+      <div><div className="eyebrow mb-1.5">Flow</div><div className="flex flex-wrap gap-1.5">${FLOWS.map(f => html`<${Chip} key=${f} small tone="berry" on=${(L.flow || "None") === f} onClick=${() => setLog({ flow: f })}>${f === "None" ? f : "💧".repeat(FLOWS.indexOf(f)) + " " + f}<//>`)}</div></div>
+      <div><div className="eyebrow mb-1.5">Symptoms</div><div className="flex flex-wrap gap-1.5">${(st.pcos ? [...SYMPTOMS, ...PCOS_SYMPTOMS] : SYMPTOMS).map(s => html`<${Chip} key=${s} small on=${(L.symptoms || []).includes(s)} onClick=${() => toggleSym(s)}>${s}<//>`)}</div></div>
+      <div><div className="eyebrow mb-1.5">Mood</div><div className="grid grid-cols-6 gap-1">${MOODS.map(([e, m]) => html`<button key=${m} onClick=${() => setLog({ mood: L.mood === m ? null : m })} aria-pressed=${L.mood === m} aria-label=${m}
+        className=${"flex flex-col items-center rounded-2xl py-1.5 text-[10px] font-bold transition " + (L.mood === m ? "bg-[#FFE3EA] text-[#B04A6A] ring-2 ring-[#F4A2B8]" : "text-[#857B78]")}><span className="text-2xl">${e}</span>${m}</button>`)}</div></div>
+    </div>
+
+    ${st.pcos && html`<div className="glass flex flex-col gap-3 rounded-[28px] p-4" style=${{ background: "linear-gradient(160deg, rgba(255,255,255,.75), #EEE4F7)" }}>
+      <div className="eyebrow !text-[#8C6BB1]">Eating & moving with PCOS</div>
+      ${PCOS_TIPS.map(([icon, t]) => html`<div key=${t} className="flex gap-2 rounded-2xl bg-white/75 p-3 text-sm"><${Icon} name=${icon} size=${18} className="mt-0.5 shrink-0 text-[#7A9E65]"/><span>${t}</span></div>`)}
+      ${PCOS_FOODS.map(f => html`<div key=${f.name} className="flex items-center gap-3 rounded-2xl bg-white/80 p-2.5">
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF0F3] text-xl" aria-hidden="true">${f.e}</span>
+        <div className="min-w-0 flex-1"><div className="text-sm font-bold">${f.name}</div><div className="num text-xs text-[#857B78]">${f.kcal} kcal · P${f.pro} C${f.carb} F${f.fat}</div></div>
+        <button onClick=${() => onLog({ ...f, slot: slotNow() })} aria-label=${"Log " + f.name} className="grid h-9 w-9 place-items-center rounded-full bg-[#7A9E65] text-white"><${Icon} name="Plus" size=${17}/></button></div>`)}
+    </div>`}
+
+    ${ph && !st.pcos && html`<div className="glass flex flex-col gap-3 rounded-[28px] p-4" style=${{ background: `linear-gradient(160deg, rgba(255,255,255,.75), ${ph.soft})` }}>
+      <div className="eyebrow" style=${{ color: ph.col }}>Eat for your ${ph.name.toLowerCase()} phase</div>
+      <p className="text-sm">${ph.feel}</p>
+      <div className="flex gap-2 rounded-2xl bg-white/75 p-3 text-sm"><${Icon} name="Salad" size=${18} className="mt-0.5 shrink-0 text-[#7A9E65]"/><span>${ph.eat}</span></div>
+      <div className="flex gap-2 rounded-2xl bg-white/75 p-3 text-sm"><${Icon} name="Activity" size=${18} className="mt-0.5 shrink-0 text-[#D96B8A]"/><span>${ph.move}</span></div>
+      ${ph.foods.map(f => html`<div key=${f.name} className="flex items-center gap-3 rounded-2xl bg-white/80 p-2.5">
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF0F3] text-xl" aria-hidden="true">${f.e}</span>
+        <div className="min-w-0 flex-1"><div className="text-sm font-bold">${f.name}</div><div className="num text-xs text-[#857B78]">${f.kcal} kcal · P${f.pro} C${f.carb} F${f.fat}</div></div>
+        <button onClick=${() => onLog({ ...f, slot: slotNow() })} aria-label=${"Log " + f.name} className="grid h-9 w-9 place-items-center rounded-full bg-[#7A9E65] text-white"><${Icon} name="Plus" size=${17}/></button></div>`)}
+    </div>`}
+
+    <div className="glass flex items-center justify-between gap-3 rounded-[24px] p-4 text-sm">
+      <label htmlFor="cyclen" className="font-bold">Average cycle</label>
+      <div className="flex items-center gap-2">
+        <button onClick=${() => set({ cycleLen: Math.max(21, st.cycleLen - 1) })} aria-label="Shorter cycle" className="grid h-8 w-8 place-items-center rounded-full bg-white/85 font-bold">−</button>
+        <span id="cyclen" className="num w-16 text-center font-bold">${st.cycleLen} days</span>
+        <button onClick=${() => set({ cycleLen: Math.min(st.pcos ? 60 : 40, st.cycleLen + 1) })} aria-label="Longer cycle" className="grid h-8 w-8 place-items-center rounded-full bg-white/85 font-bold">+</button>
+      </div>
+    </div>
+    <div className="glass -mt-2 flex items-center justify-between gap-3 rounded-[24px] p-4 text-sm">
+      <span className="font-bold">Period length</span>
+      <div className="flex items-center gap-2">
+        <button onClick=${() => set({ periodLen: Math.max(2, st.periodLen - 1) })} aria-label="Shorter period" className="grid h-8 w-8 place-items-center rounded-full bg-white/85 font-bold">−</button>
+        <span className="num w-16 text-center font-bold">${st.periodLen} days</span>
+        <button onClick=${() => set({ periodLen: Math.min(10, st.periodLen + 1) })} aria-label="Longer period" className="grid h-8 w-8 place-items-center rounded-full bg-white/85 font-bold">+</button>
+      </div>
+    </div>
+    <p className="px-2 text-center text-[11px] text-[#857B78]">Predictions are estimates from your averages and are not birth control. Your cycle data stays in this browser on this device.</p>
+  </div>`;
+}
+
+/* ---------- DR. BLOOM ---------- */
+const RULES = `You are Dr. Bloom, a warm, calm AI women's-health guide inside "Strawberry Matcha", a period and nutrition app for girls and young women. You are not a licensed doctor and you never diagnose or prescribe.
+How to answer:
+- Plain, kind, non-judgemental language a teenager understands. No medical jargon without a short explanation.
+- Keep it short: under 130 words. Use "•" bullets when listing. No markdown headings, no bold.
+- Give general, evidence-based information on periods, cramps, PMS, cycle length, discharge, nutrition and self-care. For over-the-counter pain relief, say to follow the label and check with a pharmacist or parent.
+- If anything could be a red flag (soaking a pad or tampon every hour, periods lasting over 7 days, severe pain that stops daily life, fainting, fever with pelvic pain, no period for 3 months, bleeding between periods, possible pregnancy, very low eating), clearly say she should see a doctor or OB-GYN soon, and for emergencies call 911 in the Philippines.
+- If she may be under 18, gently encourage involving a parent, guardian, school nurse or another trusted adult.
+- Never shame body size or food. Never recommend extreme diets.
+- If the question is not about health, wellbeing, periods or food, steer back kindly.
+- If she has PCOS: explain it simply (a common hormone condition with irregular periods, higher androgens and often insulin resistance). Focus on blood-sugar-friendly eating, movement, sleep and stress. Say that treatments such as birth-control pills, metformin, inositol or skin and hair treatments are decided with a doctor. Never push weight loss; if weight comes up, be body-positive and gentle. Remind her PCOS is not her fault.`;
+
+const OFFLINE = [
+  { k: ["pcos","polycystic","insulin","inositol","metformin","hair"], a: "PCOS (polycystic ovary syndrome) is a common hormone condition, affecting about 1 in 10 women. It can cause irregular or missed periods, acne, extra hair growth or hair thinning, and often insulin resistance.\n• Pair carbs with protein and fibre to keep blood sugar steady\n• Move most days: strength training and walks after meals help\n• Sleep 7 to 9 hours and look after your stress\n• Treatments (birth-control pills, metformin, inositol, skin and hair care) are chosen with a doctor or OB-GYN\nYou did nothing to cause it, and it's very manageable." },
+  { k: ["cramp","pain","hurt"], a: "Cramps happen when the uterus squeezes to shed its lining.\n• A warm compress or heat pad on your tummy or lower back\n• Gentle stretching or a short walk\n• Warm drinks, and foods with magnesium (dark chocolate, bananas, leafy greens)\n• Pain relief like ibuprofen can help; follow the label and check with a pharmacist or parent\nSee a doctor if the pain stops you from going to school or work, or painkillers don't help." },
+  { k: ["late","miss","pregnan"], a: "A late period is common. Stress, travel, illness, sleep changes, intense exercise or big diet changes can all shift ovulation.\n• If there's any chance of pregnancy, take a home test (most accurate from the first missed day)\n• If you've missed 3 periods in a row, or you're worried, please see a doctor or OB-GYN." },
+  { k: ["normal","length","irregular","long","short","cycle"], a: "A typical adult cycle is 21 to 35 days, and periods last 2 to 7 days. In the first few years after your first period, cycles are often irregular, and that's normal.\n• Keep logging here so you can spot your pattern\n• See a doctor if cycles are often shorter than 21 or longer than 45 days, or you bleed between periods." },
+  { k: ["eat","food","crav","diet","hungry"], a: "During your period, your body loves:\n• Iron: spinach, lentils, eggs, lean meat\n• Vitamin C to absorb iron: calamansi, oranges, strawberries\n• Magnesium for cramps and cravings: dark chocolate, nuts, bananas\n• Plenty of water to ease bloating\nCravings are normal. Have the chocolate, just pair it with something nourishing." },
+  { k: ["heavy","clot","blood","soak"], a: "Small clots can be normal on heavier days.\n• Soaking a pad or tampon every 1 to 2 hours, clots bigger than a coin, or periods over 7 days need a doctor's check\n• Heavy periods can cause low iron, which makes you tired and dizzy\nIf you feel faint or very weak, get help right away (911 in the Philippines)." },
+  { k: ["mood","pms","sad","angry","anxious","cry"], a: "Mood changes before a period (PMS) come from shifting hormones in the luteal phase.\n• Regular sleep, movement and daylight help\n• Cut back on caffeine and very salty snacks\n• Talk to someone you trust\nIf low mood feels overwhelming or you have thoughts of hurting yourself, please reach out to a trusted adult or a doctor today." },
+];
+const offlineAnswer = q => { const t = q.toLowerCase(); const m = OFFLINE.find(o => o.k.some(k => t.includes(k))); return (m ? m.a : "I can help with periods, cramps, PMS, cycle length and food for your cycle. Try asking something like \"Is my cycle length normal?\" or \"What helps cramps?\"") ; };
+
+function Doctor({ st, set, cyc, sample }) {
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [live, setLive] = useState("");
+  const [aiOff, setAiOff] = useState(false);
+  const ctl = useRef(null), endRef = useRef(null);
+  const chat = st.chat || [];
+  useEffect(() => { endRef.current && endRef.current.scrollIntoView({ block: "end", behavior: "smooth" }); }, [chat.length, live]);
+
+  function context() {
+    const recent = Object.entries(st.dayLogs).sort().slice(-5).map(([d, l]) => `${d}: flow ${l.flow || "none"}, symptoms ${(l.symptoms || []).join(", ") || "none"}, mood ${l.mood || "-"}`).join("\n");
+    return (st.pcos ? `She has PCOS or irregular cycles. Logged cycle lengths: ${(cyc && cyc.gaps.join(", ")) || "unknown"} days.\n` : "") + (cyc ? `Cycle day ${cyc.day}, ${PHASES[cyc.phase].name} phase, average cycle ${st.cycleLen} days, period length ${st.periodLen} days, next period ${cyc.until >= 0 ? "in " + cyc.until + " days" : Math.abs(cyc.until) + " days late"}.\nRecent logs:\n${recent || "none"}` : "No cycle data logged yet.");
+  }
+  async function ask(text) {
+    const q = text.trim(); if (!q || busy) return;
+    const turns = [...chat, { role: "user", content: q }].slice(-12);
+    set({ chat: turns }); setDraft(""); setBusy(true); setLive("");
+    if (!sample || aiOff) {
+      setTimeout(() => { set(s => ({ chat: [...s.chat, { role: "assistant", content: offlineAnswer(q), offline: true }] })); setBusy(false); }, 700);
+      return;
+    }
+    const c = new AbortController(); ctl.current = c;
+    const first = turns.findIndex(t => t.role === "user");
+    const convo = turns.slice(first).map(t => ({ role: t.role, content: t.content }));
+    try {
+      const { text: ans } = await sample([{ role: "user", content: RULES + "\n\nWhat the app knows about her right now (use only if relevant):\n" + context() }, ...convo],
+        { cache: false, signal: c.signal, onText: ({ text }) => setLive(text) });
+      set(s => ({ chat: [...s.chat, { role: "assistant", content: ans }] }));
+    } catch (e) {
+      const code = e && e.code;
+      if (code === "cancelled") { if (e.text) set(s => ({ chat: [...s.chat, { role: "assistant", content: e.text }] })); }
+      else {
+        if (["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(code)) setAiOff(true);
+        const why = code === "rate_limited" ? "I'm getting a lot of questions right now. Here's my quick guide answer; try again in a little while." : code === "refused" ? "I can't answer that one, but here's what I can share." : "I couldn't reach live answers, so here's my quick guide answer.";
+        set(s => ({ chat: [...s.chat, { role: "assistant", content: why + "\n\n" + offlineAnswer(q), offline: true }] }));
+      }
+    } finally { setBusy(false); setLive(""); }
+  }
+  const starters = st.pcos ? ["What is PCOS, simply?", "Best Filipino foods for PCOS?", "Why are my periods so irregular?", "How does exercise help PCOS?", "Can PCOS acne and extra hair be treated?"] : ["What helps period cramps?", "Is a 35-day cycle normal?", "What should I eat on my period?", "My period is late, should I worry?", "Why do I get so moody before my period?"];
+
+  return html`<div className="flex flex-col gap-4">
+    <${PageTitle} eyebrow="Ask anything, privately" title="Dr. Bloom"
+      right=${chat.length ? html`<button onClick=${() => set({ chat: [] })} className="rounded-full bg-white/80 px-3 py-1.5 text-xs font-bold text-[#857B78]">New chat</button>` : null}/>
+    <div className="glass flex items-center gap-3 rounded-[24px] p-3.5">
+      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#F4A2B8] to-[#D96B8A] text-white shadow"><${Icon} name="Stethoscope" size=${22}/></div>
+      <div className="min-w-0 text-sm"><div className="font-bold">Your AI period & wellness guide</div>
+        <div className="text-xs text-[#857B78]">${sample && !aiOff ? "Live answers by Claude. " : "Quick guide mode. "}Not a real doctor and not a diagnosis.</div></div>
+    </div>
+
+    <div className="flex flex-col gap-2.5" aria-live="polite">
+      ${chat.length === 0 && html`<div className="rounded-[24px] bg-white/70 p-4 text-sm">Hi love 🌸 I can explain what your body is doing, help with cramps and PMS, and tell you when it's time to see a doctor. ${st.pcos ? "I see PCOS mode is on, so I can also help with irregular cycles, blood-sugar-friendly food, acne and hair worries." : cyc ? `You're on day ${cyc.day} of your cycle, in your ${PHASES[cyc.phase].name.toLowerCase()} phase.` : ""}</div>`}
+      ${chat.map((m, i) => html`<div key=${i} className=${"pop max-w-[85%] whitespace-pre-wrap rounded-[22px] px-4 py-2.5 text-sm " + (m.role === "user" ? "self-end rounded-br-md bg-[#D96B8A] text-white" : "self-start rounded-bl-md bg-white/90 text-[#3D3A36] shadow-sm")}>
+        ${m.content}${m.offline ? html`<div className="mt-1.5 text-[10px] font-bold uppercase tracking-wider text-[#B8AAA8]">Quick guide</div>` : null}</div>`)}
+      ${busy && html`<div className="max-w-[85%] self-start whitespace-pre-wrap rounded-[22px] rounded-bl-md bg-white/90 px-4 py-2.5 text-sm shadow-sm">
+        ${live || html`<span className="flex gap-1 py-1"><span className="dot h-2 w-2 rounded-full bg-[#F4A2B8]"></span><span className="dot h-2 w-2 rounded-full bg-[#F4A2B8]"></span><span className="dot h-2 w-2 rounded-full bg-[#F4A2B8]"></span></span>`}</div>`}
+      <div ref=${endRef}></div>
+    </div>
+
+    ${!busy && html`<div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">${starters.map(s => html`<button key=${s} onClick=${() => ask(s)} className="shrink-0 rounded-full border border-[#F4A2B8]/60 bg-white/75 px-3 py-1.5 text-xs font-bold text-[#B04A6A]">${s}</button>`)}</div>`}
+    <form onSubmit=${e => { e.preventDefault(); ask(draft); }} className="flex items-end gap-2">
+      <label htmlFor="ask" className="sr-only">Ask Dr. Bloom</label>
+      <textarea id="ask" rows="1" value=${draft} onChange=${e => setDraft(e.target.value)} onKeyDown=${e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(draft); } }}
+        placeholder="Ask about cramps, PMS, your cycle…" className="min-h-[46px] min-w-0 flex-1 resize-none rounded-[23px] border border-[#F4A2B8]/50 bg-white/90 px-4 py-3 text-sm outline-none focus:border-[#D96B8A]"></textarea>
+      ${busy && sample && !aiOff
+        ? html`<button type="button" onClick=${() => ctl.current && ctl.current.abort()} aria-label="Stop answer" className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#3D3A36] text-white"><${Icon} name="Square" size=${16}/></button>`
+        : html`<button type="submit" disabled=${busy || !draft.trim()} aria-label="Send" className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#D96B8A] text-white disabled:opacity-40"><${Icon} name="Send" size=${18}/></button>`}
+    </form>
+
+    <div className="glass rounded-[24px] p-4 text-sm">
+      <div className="mb-2 flex items-center gap-1.5 font-bold text-[#B04A6A]"><${Icon} name="ShieldAlert" size=${17}/> See a real doctor or OB-GYN if…</div>
+      <ul className="space-y-1 pl-1 text-[13px]">
+        ${["You soak a pad or tampon every 1–2 hours", "Your period lasts longer than 7 days", "Pain stops you from school, work or sleep", "You've had no period for 3 months", "You bleed between periods or after sex", "You feel faint, dizzy or have a fever with pelvic pain"].map(t => html`<li key=${t} className="flex gap-2"><span className="text-[#D96B8A]">•</span>${t}</li>`)}
+      </ul>
+      <p className="mt-2.5 rounded-xl bg-[#FFE3EA] px-3 py-2 text-xs font-bold text-[#B04A6A]">Emergency in the Philippines: call <span className="select-all">911</span></p>
+    </div>
+  </div>`;
+}
+
+/* ---------- EAT ---------- */
+function Eat({ remaining, sample, onLog, pcos }) {
+  const [pcosOnly, setPcosOnly] = useState(true);
+  const [seg, setSeg] = useState("ideas");
+  const [cat, setCat] = useState("meals");
+  const [seed, setSeed] = useState(0);
+  const [q, setQ] = useState("milk tea");
+  const [hit, setHit] = useState(SWAPS[1]);
+  const [swapMsg, setSwapMsg] = useState("");
+  const [swapBusy, setSwapBusy] = useState(false);
+  const [feedCat, setFeedCat] = useState("All");
+  const [saved, setSaved] = useState({});
+
+  const pool = SUGGEST[cat].filter(x => !(pcos && pcosOnly) || PCOS_OK.has(x.name));
+  const okBadge = name => pcos && PCOS_OK.has(name) ? html`<span className="rounded-full bg-[#EEE4F7] px-2 py-0.5 text-[10px] font-bold text-[#6E4F94]">🌿 PCOS-friendly</span>` : null;
+  const fits = pool.filter(x => x.kcal <= Math.max(remaining, 0));
+  const list = fits.length ? fits : [...pool].sort((a, b) => a.kcal - b.kcal).slice(0, 2);
+  const shown = [0, 1, 2].map(i => list[(seed + i) % list.length]).filter((v, i, a) => a.indexOf(v) === i);
+
+  async function swap(val) {
+    const t = (val ?? q).trim().toLowerCase(); if (!t) return;
+    const m = SWAPS.find(s => s.keys.some(k => t.includes(k) || k.includes(t)));
+    setSwapMsg("");
+    if (m) { setHit(m); return; }
+    if (!sample) { setHit(null); setSwapMsg("I don't have a swap for that one yet. Try a sweet, salty or drink craving."); return; }
+    setSwapBusy(true); setHit(null);
+    try {
+      const r = await sample.json(`Someone is craving "${t.slice(0, 60)}". Suggest one tasty, lower-calorie, aesthetic healthy swap${pcos ? " that is low-GI and PCOS-friendly (protein or fibre, little added sugar)" : ""}. Reply with only JSON: {"from": "craving with typical serving", "fromKcal": 0, "to": "swap name", "kcal": 0, "pro": 0, "carb": 0, "fat": 0, "e": "one emoji", "recipe": ["step 1", "step 2", "step 3"]}. If it is not a food or drink, reply {"to": null}.`, { modelTier: "quick" });
+      if (!r || !r.to) { setSwapMsg("That doesn't sound like a food craving. Try something like \"chips\" or \"milk tea\"."); return; }
+      setHit({ from: String(r.from || t).slice(0, 60), fromKcal: Math.max(0, +r.fromKcal || 0), to: String(r.to).slice(0, 60), kcal: Math.max(0, +r.kcal || 0), pro: +r.pro || 0, carb: +r.carb || 0, fat: +r.fat || 0, e: String(r.e || "✨").slice(0, 4), recipe: (Array.isArray(r.recipe) ? r.recipe : []).slice(0, 4).map(x => String(x).slice(0, 140)) });
+    } catch (e) { setSwapMsg("I couldn't think up a swap just now. Try one of the cravings below."); }
+    finally { setSwapBusy(false); }
+  }
+  const feed = FEED.filter(f => feedCat === "All" || (feedCat === "PCOS" ? PCOS_OK.has(f.name) : f.cat === feedCat));
+  const slotFor = c => c === "Breakfast" ? "Breakfast" : c === "Lunch" ? "Lunch" : "Snack";
+
+  return html`<div className="flex flex-col gap-4">
+    <${PageTitle} eyebrow="Your AI dietitian" title="What should I eat?"/>
+    <div className="grid grid-cols-3 rounded-full bg-white/70 p-1 shadow-sm" role="tablist">
+      ${[["ideas","For you"],["swap","Craving swap"],["inspo","Inspo"]].map(([k, l]) => html`<button key=${k} role="tab" aria-selected=${seg === k} onClick=${() => setSeg(k)}
+        className=${"rounded-full py-2 text-sm font-bold transition " + (seg === k ? "bg-[#7A9E65] text-white shadow" : "text-[#5E7F4C]")}>${l}</button>`)}
+    </div>
+
+    ${seg === "ideas" && html`<div className="flex flex-col gap-3">
+      <p className="text-sm text-[#857B78]">${remaining > 0 ? html`You have <b className="num text-[#5E7F4C]">${remaining.toLocaleString()} kcal</b> left today. These fit.` : "You've reached today's goal. Here are the lightest options."}</p>
+      <div className="flex flex-wrap items-center gap-1.5">
+        ${[["meals","Meals"],["snacks","Snacks"],["desserts","Desserts"]].map(([k, l]) => html`<${Chip} key=${k} on=${cat === k} onClick=${() => { setCat(k); setSeed(0); }}>${l}<//>`)}
+        <button onClick=${() => setSeed(s => s + 1)} className="ml-auto flex items-center gap-1 rounded-full bg-[#FFF0F3] px-3 py-1.5 text-sm font-bold text-[#B04A6A]"><${Icon} name="Shuffle" size=${14}/> Shuffle</button>
+      </div>
+      ${pcos && html`<button role="switch" aria-checked=${pcosOnly} onClick=${() => { setPcosOnly(v => !v); setSeed(0); }}
+        className=${"self-start rounded-full px-3 py-1.5 text-xs font-bold transition " + (pcosOnly ? "bg-[#8C6BB1] text-white" : "bg-[#EEE4F7] text-[#6E4F94]")}>🌿 PCOS-friendly only ${pcosOnly ? "· on" : "· off"}</button>`}
+      ${shown.map(s => html`<div key=${s.name + seed} className="glass pop flex items-center gap-3 rounded-[22px] p-3">
+        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#FFF0F3] text-2xl" aria-hidden="true">${s.e}</div>
+        <div className="min-w-0 flex-1"><div className="text-sm font-bold">${s.name}</div>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5"><span className="num text-xs font-extrabold text-[#D96B8A]">${s.kcal} kcal</span>
+            <span className="rounded-full bg-[#E6EFDD] px-2 py-0.5 text-[10px] font-bold text-[#4E6E3D]">${s.tag}</span>${okBadge(s.name)}</div>
+          <div className="num text-[11px] text-[#857B78]">P${s.pro} · C${s.carb} · F${s.fat}</div></div>
+        <button onClick=${() => onLog({ ...s, slot: cat === "meals" ? slotNow() : "Snack" })} aria-label=${"Log " + s.name} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#7A9E65] text-white"><${Icon} name="Plus" size=${18}/></button>
+      </div>`)}
+    </div>`}
+
+    ${seg === "swap" && html`<div className="flex flex-col gap-3">
+      <form onSubmit=${e => { e.preventDefault(); swap(); }} className="flex gap-2">
+        <label htmlFor="craving" className="sr-only">What are you craving?</label>
+        <input id="craving" value=${q} onChange=${e => setQ(e.target.value)} placeholder="ice cream, milk tea, pizza…" className="min-w-0 flex-1 rounded-full border border-[#F4A2B8]/50 bg-white/90 px-4 py-3 text-sm font-semibold outline-none focus:border-[#D96B8A]"/>
+        <button type="submit" disabled=${swapBusy} className="flex items-center gap-1.5 rounded-full bg-[#D96B8A] px-4 text-sm font-bold text-white disabled:opacity-60"><${Icon} name="Sparkles" size=${15}/> Swap</button>
+      </form>
+      <div className="flex flex-wrap gap-1.5">${["ice cream","milk tea","chips","pizza","chocolate","fries","soda"].map(t => html`<button key=${t} onClick=${() => { setQ(t); swap(t); }} className="rounded-full bg-white/75 px-2.5 py-1 text-xs font-bold text-[#857B78]">${t}</button>`)}</div>
+      ${swapBusy && html`<div className="glass animate-pulse rounded-[24px] p-4 text-sm font-bold text-[#B04A6A]">Whipping up a lighter version…</div>`}
+      ${swapMsg && html`<p className="rounded-2xl bg-[#FFF0F3] p-3 text-sm text-[#B04A6A]">${swapMsg}</p>`}
+      ${hit && html`<div key=${hit.to} className="glass pop flex flex-col gap-3 rounded-[26px] p-4">
+        <div className="flex flex-col gap-1.5 text-sm">
+          <span className="self-start rounded-full bg-[#F7EDED] px-2.5 py-1 font-bold text-[#857B78] line-through decoration-[#D96B8A]/60">${hit.from} · <span className="num">${hit.fromKcal}</span> kcal</span>
+          <span className="flex items-center gap-1.5 self-start rounded-full bg-[#E6EFDD] px-2.5 py-1 font-bold text-[#4E6E3D]"><${Icon} name="ArrowDown" size=${14}/> ${hit.e} ${hit.to} · <span className="num">${hit.kcal}</span> kcal</span>
+        </div>
+        ${hit.fromKcal > hit.kcal && html`<div className="num font-display text-xl text-[#D96B8A]">You save ${hit.fromKcal - hit.kcal} kcal 🌸</div>`}
+        <ol className="list-decimal space-y-1 pl-5 text-sm marker:font-bold marker:text-[#7A9E65]">${hit.recipe.map((r, i) => html`<li key=${i}>${r}</li>`)}</ol>
+        <button onClick=${() => onLog({ name: hit.to, kcal: hit.kcal, pro: hit.pro, carb: hit.carb, fat: hit.fat, e: hit.e, slot: "Snack" })} className="flex items-center justify-center gap-1.5 rounded-full bg-[#7A9E65] py-2.5 text-sm font-bold text-white"><${Icon} name="Plus" size=${16}/> Log this swap</button>
+      </div>`}
+    </div>`}
+
+    ${seg === "inspo" && html`<div className="flex flex-col gap-3">
+      <div className="flex gap-1.5 overflow-x-auto pb-1">${(pcos ? ["All","PCOS","Breakfast","Lunch","Dessert"] : ["All","Breakfast","Lunch","Dessert"]).map(c => html`<span key=${c} className="shrink-0"><${Chip} tone="berry" on=${feedCat === c} onClick=${() => setFeedCat(c)}>${c === "Breakfast" ? "Healthy Breakfasts" : c === "Lunch" ? "Balanced Lunches" : c === "Dessert" ? "Guilt-Free Desserts" : c === "PCOS" ? "🌿 PCOS-friendly" : "All"}<//></span>`)}</div>
+      <div className="masonry">
+        ${feed.map(f => html`<article key=${f.name} className="glass pop overflow-hidden rounded-[22px]">
+          <div className="relative grid place-items-center" style=${{ height: f.hgt, background: `linear-gradient(145deg, ${f.g[0]}, ${f.g[1]})` }}>
+            <span className="text-5xl" aria-hidden="true">${f.e}</span>
+            <button onClick=${() => setSaved(s => ({ ...s, [f.name]: !s[f.name] }))} aria-label=${(saved[f.name] ? "Unsave " : "Save ") + f.name} aria-pressed=${!!saved[f.name]}
+              className=${"absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/85 " + (saved[f.name] ? "text-[#D96B8A]" : "text-[#B8AAA8]")}><${Icon} name="Heart" size=${15} strokeWidth=${saved[f.name] ? 2.8 : 2}/></button>
+          </div>
+          <div className="flex flex-col gap-1.5 p-3">
+            <h3 className="text-sm font-semibold leading-snug">${f.name}</h3>${okBadge(f.name) && html`<div>${okBadge(f.name)}</div>`}
+            <div className="num text-xs font-extrabold text-[#D96B8A]">${f.kcal} kcal <span className="font-bold text-[#857B78]">· P${f.pro} C${f.carb} F${f.fat}</span></div>
+            <button onClick=${() => onLog({ ...f, slot: slotFor(f.cat) })} className="flex items-center justify-center gap-1 rounded-full bg-[#7A9E65] py-1.5 text-xs font-bold text-white"><${Icon} name="Plus" size=${14}/> Log This Meal</button>
+          </div></article>`)}
+      </div>
+    </div>`}
+  </div>`;
+}
+
+/* ---------- APP ---------- */
+function App() {
+  const [st, setSt] = useState(() => {
+    const saved = loadState(), base = defaults();
+    if (!saved) return base;
+    const merged = { ...base, ...saved };
+    if (saved.day !== TODAY) { merged.day = TODAY; merged.log = []; merged.water = 0; merged.habits = {}; }
+    return merged;
+  });
+  const set = patch => setSt(s => ({ ...s, ...(typeof patch === "function" ? patch(s) : patch) }));
+  const [tab, setTab] = useState("home");
+  const [toast, setToast] = useState(null);
+  const [sample, setSample] = useState(null);
+  const screenRef = useRef(null);
+
+  useEffect(() => { saveState(st); }, [st]);
+  useEffect(() => { let on = true; const c = window.claude; if (c && c.use) c.use("sample").then(s => { if (on && s) setSample(() => s); }).catch(() => {}); return () => { on = false; }; }, []);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2200); return () => clearTimeout(t); }, [toast]);
+  useEffect(() => { screenRef.current && screenRef.current.scrollTo({ top: 0 }); }, [tab]);
+
+  const totals = useMemo(() => ({ kcal: st.log.reduce((s, x) => s + x.kcal, 0), pro: sum(st.log, "pro"), carb: sum(st.log, "carb"), fat: sum(st.log, "fat") }), [st.log]);
+  const macroGoal = { pro: Math.round(st.goal * 0.25 / 4), carb: Math.round(st.goal * 0.5 / 4), fat: Math.round(st.goal * 0.25 / 9) };
+  const cyc = useMemo(() => cycleInfo(st.periods, st.cycleLen, st.periodLen), [st.periods, st.cycleLen, st.periodLen, st.pcos]);
+  const checks = [{ ok: st.log.length >= 2, t: "2+ meals" }, { ok: st.water >= 6, t: "6+ cups" }, { ok: totals.kcal > 0 && totals.kcal <= st.goal * 1.05, t: "Within goal" }];
+  const glow = { checks, streak: st.streakBase + (checks.every(c => c.ok) ? 1 : 0) };
+
+  function addLog(x) {
+    const entry = { id: ++uid, name: x.name, kcal: Math.round(x.kcal), pro: +x.pro || 0, carb: +x.carb || 0, fat: +x.fat || 0, e: x.e, slot: x.slot || slotNow(), time: timeNow() };
+    set(s => ({ log: [...s.log, entry] }));
+    setToast(`${x.e || "✨"} Logged · +${Math.round(x.kcal)} kcal`);
+  }
+  const removeLog = id => set(s => ({ log: s.log.filter(x => x.id !== id) }));
+  const TABS = [["home","Today","House"],["snap","Snap","Camera"],["cycle","Cycle","CalendarHeart"],["doctor","Dr. Bloom","Stethoscope"],["eat","Eat","Salad"]];
+
+  return html`<div className="phone">
+    <div className="island" aria-hidden="true"></div>
+    <main ref=${screenRef} className="screen">
+      ${tab === "home" && html`<${Home} st=${st} set=${set} totals=${totals} macroGoal=${macroGoal} cyc=${cyc} glow=${glow} onTab=${setTab} removeLog=${removeLog}/>`}
+      ${tab === "snap" && html`<${Snap} sample=${sample} onLog=${addLog} pcos=${!!st.pcos}/>`}
+      ${tab === "cycle" && html`<${Cycle} st=${st} set=${set} cyc=${cyc} onLog=${addLog}/>`}
+      ${tab === "doctor" && html`<${Doctor} st=${st} set=${set} cyc=${cyc} sample=${sample}/>`}
+      ${tab === "eat" && html`<${Eat} remaining=${st.goal - totals.kcal} sample=${sample} onLog=${addLog} pcos=${!!st.pcos}/>`}
+      <p className="mt-6 text-center text-[10px] text-[#B8AAA8]">Calorie values and cycle predictions are estimates. Dr. Bloom is an AI guide, not medical advice.</p>
+    </main>
+    ${toast && html`<div role="status" className="pop absolute left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#3D3A36] px-4 py-2.5 text-sm font-bold text-white shadow-xl" style=${{ bottom: "calc(92px + env(safe-area-inset-bottom, 0px))" }}>${toast}</div>`}
+    <nav className="tabbar" aria-label="App sections">
+      ${TABS.map(([id, label, icon]) => html`<button key=${id} onClick=${() => setTab(id)} aria-current=${tab === id ? "page" : undefined}
+        className=${"flex flex-col items-center gap-0.5 py-1 text-[10px] font-extrabold transition " + (tab === id ? (id === "cycle" || id === "doctor" ? "text-[#D96B8A]" : "text-[#5E7F4C]") : "text-[#B8AAA8]")}>
+        <span className=${"grid h-8 w-12 place-items-center rounded-full transition " + (tab === id ? (id === "cycle" || id === "doctor" ? "bg-[#FFE3EA]" : "bg-[#E6EFDD]") : "")}><${Icon} name=${icon} size=${21} strokeWidth=${tab === id ? 2.4 : 2}/></span>${label}</button>`)}
+    </nav>
+  </div>`;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body></html>
