@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-title" content="DIET PLANNER"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><style>*,*::before,*::after{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-title" content="DIET PLANNER"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><script type="module" src="food-ai.js"></script><style>*,*::before,*::after{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>DIET PLANNER</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -384,7 +384,25 @@ function Home({ st, set, totals, macroGoal, cyc, glow, onTab, removeLog, onProfi
 }
 
 /* ---------- SNAP ---------- */
+function deviceResult(c) {
+  const pro = sum(c.items, "pro"), carb = sum(c.items, "carb");
+  const note = pro >= 20 ? "Nice protein in this one. Pair it with veggies or fruit for fibre."
+    : carb > 60 ? "Carb-heavy plate. Add a protein like egg, fish or chicken to stay full longer."
+    : "Balanced choice. Change the portion if your serving was bigger or smaller.";
+  return { name: c.name, emoji: c.emoji, items: c.items, note, conf: c.conf };
+}
+
 function Snap({ sample, onLog, pcos }) {
+  const [fa, setFa] = useState(() => window.FoodAI || null);
+  const [cands, setCands] = useState([]);
+  const [aiPct, setAiPct] = useState(null);
+  const [aiReady, setAiReady] = useState(() => !!(window.FoodAI && window.FoodAI.isReady()));
+  useEffect(() => { if (fa) return; const on = () => setFa(window.FoodAI || null); window.addEventListener("foodai-ready", on); return () => window.removeEventListener("foodai-ready", on); }, [fa]);
+  useEffect(() => {
+    if (!fa || sample || aiReady) return; let live = true;
+    fa.preload(p => live && setAiPct(p)).then(() => live && setAiReady(true)).catch(() => live && setAiPct(null));
+    return () => { live = false; };
+  }, [fa, sample]);
   const [photo, setPhoto] = useState(null);
   const [phase, setPhase] = useState("idle");
   const [result, setResult] = useState(null);
@@ -405,7 +423,19 @@ function Snap({ sample, onLog, pcos }) {
     const lower = f.name.toLowerCase();
     const guess = SCANS.find(s => s.keys.some(k => lower.includes(k))) || SCANS[Math.floor(Math.random() * SCANS.length)];
     const lim = sample ? await sample.limits().catch(() => null) : null;
-    if (!sample || !lim || !lim.images) return demo(guess, img, "AI vision isn't available in this view, so this is a sample match.");
+    if (!sample || !lim || !lim.images) {
+      if (!fa) { setPhoto(img); setPhase("idle"); setResult(null); setNote("Photo scanning isn't available in this view. Open DIET PLANNER from its website link to use the free on-phone food AI."); return; }
+      setPhoto(img); setPhase("scanning"); setResult(null); setPortion(1); setNote(""); setSource("device"); setCands([]);
+      try {
+        const r = await fa.identify(f, p => setAiPct(p));
+        setAiReady(true);
+        if (r.notFood) { setPhase("idle"); setNote("I couldn't spot any food in that photo. Try a clear, close shot of your plate from above."); return; }
+        setCands(r.candidates); setResult(deviceResult(r.candidates[0])); setPhase("done");
+      } catch (err) {
+        setPhase("idle"); setNote("The food AI couldn't load. Check your internet connection and try again. It downloads once, then works offline.");
+      }
+      return;
+    }
     setPhoto(img); setPhase("scanning"); setResult(null); setPortion(1); setNote(""); setSource("ai");
     try {
       const r = await sample.json('You are a friendly nutrition scanner. Look at this meal photo and estimate what is in it. Reply with only JSON: {"food": true, "name": "short meal name", "emoji": "one food emoji", "items": [{"n": "ingredient", "p": "portion e.g. 1 cup · 150 g", "kcal": 0, "pro": 0, "carb": 0, "fat": 0}], "note": "one warm, encouraging sentence with one practical tip"}. Use realistic Filipino or international portions, numbers in kcal and grams. If the photo shows no food, reply {"food": false}.' + (pcos ? " She has PCOS: in the note, gently say how balanced this meal is for blood sugar (protein, fibre, carb type). Never mention weight." : ""), { images: [f] });
@@ -415,7 +445,7 @@ function Snap({ sample, onLog, pcos }) {
       setPhase("done");
     } catch (err) {
       if (err && err.code === "cancelled") { setPhase("idle"); return; }
-      demo(guess, img, "The AI scan didn't go through, so this is a sample match instead.");
+      setPhase("idle"); setNote("The AI scan didn't go through. Please try again in a moment.");
     }
   }
   const tot = result && { kcal: Math.round(sum(result.items, "kcal") * portion), pro: sum(result.items, "pro") * portion, carb: sum(result.items, "carb") * portion, fat: sum(result.items, "fat") * portion };
@@ -429,12 +459,16 @@ function Snap({ sample, onLog, pcos }) {
         : html`<div className="px-6 text-center"><div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-full bg-white/85 text-[#D96B8A] shadow"><${Icon} name="Camera" size=${28}/></div>
             <p className="font-display text-lg">Snap or upload your plate</p><p className="text-sm text-[#857B78]">or try a sample meal below</p></div>`}
       ${phase === "scanning" && html`<div className="absolute inset-0 bg-[#7A9E65]/10"><div className="scanline"></div>
-        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[#5E7F4C]"><${Icon} name="ScanLine" size=${14}/> ${source === "ai" ? "AI is reading your plate…" : "Detecting ingredients…"}</div></div>`}
+        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[#5E7F4C]"><${Icon} name="ScanLine" size=${14}/> ${source === "device" && !aiReady && aiPct !== null && aiPct < 100 ? "Downloading food AI (one time) " + aiPct + "%" : source === "demo" ? "Loading sample meal…" : "AI is reading your plate…"}</div></div>`}
     </div>
     <input ref=${fileRef} id="meal-photo" type="file" accept="image/*" capture="environment" className="hidden" onChange=${onFile}/>
     <button onClick=${() => fileRef.current && fileRef.current.click()} disabled=${phase === "scanning"}
       className="flex items-center justify-center gap-2 rounded-full bg-[#7A9E65] px-5 py-4 font-display text-lg font-medium text-white shadow-lg shadow-[#7A9E65]/30 active:scale-[.98] disabled:opacity-60">
       <${Icon} name="Camera" size=${20}/> Snap Meal</button>
+    ${!sample && fa && html`<div className="-mt-1 flex flex-col items-center gap-1.5">
+      <p className="text-center text-xs font-bold text-[#5E7F4C]">${aiReady ? "🌿 Free on-phone food AI ready · works offline" : aiPct !== null ? "Getting the free food AI ready… " + aiPct + "%" : "🌿 Free on-phone food AI · downloads once (about 45 MB)"}</p>
+      ${!aiReady && aiPct !== null && html`<div className="h-1.5 w-40 overflow-hidden rounded-full bg-[#E6EFDD]"><div className="h-full rounded-full bg-[#7A9E65]" style=${{ width: aiPct + "%", transition: "width .3s" }}></div></div>`}
+    </div>`}
     <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
       ${SCANS.map(s => html`<button key=${s.id} onClick=${() => demo(s, null)} className="shrink-0 rounded-full border border-[#F4A2B8]/60 bg-white/75 px-3 py-1.5 text-sm font-bold text-[#B04A6A] active:bg-[#FFF0F3]">${s.emoji} ${s.name}</button>`)}
     </div>
@@ -442,7 +476,7 @@ function Snap({ sample, onLog, pcos }) {
 
     ${phase === "done" && result && html`<div className="glass pop flex flex-col gap-3.5 rounded-[28px] p-4" aria-live="polite">
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0"><div className="eyebrow flex items-center gap-1 !text-[#7A9E65]"><${Icon} name="CircleCheck" size=${13}/> ${source === "ai" ? "AI estimate" : "Demo scan"}</div>
+        <div className="min-w-0"><div className="eyebrow flex items-center gap-1 !text-[#7A9E65]"><${Icon} name="CircleCheck" size=${13}/> ${source === "ai" ? "AI estimate" : source === "device" ? "On-phone AI" + (result.conf != null ? " · " + result.conf + "% sure" : " · your pick") : "Sample meal"}</div>
           <h2 className="text-xl font-semibold leading-tight">${result.name}</h2></div>
         <div className="text-right"><div className="num font-display text-3xl font-semibold text-[#D96B8A]">${tot.kcal}</div><div className="eyebrow">kcal</div></div>
       </div>
@@ -451,6 +485,16 @@ function Snap({ sample, onLog, pcos }) {
           <div className="min-w-0"><div className="text-sm font-bold">${it.n}</div><div className="text-xs text-[#857B78]">${it.p}${portion !== 1 ? ` × ${portion}` : ""}</div></div>
           <div className="num shrink-0 text-sm font-bold">${Math.round(it.kcal * portion)} kcal</div></li>`)}
       </ul>
+      ${source === "device" && fa && html`<div className="rounded-2xl bg-white/75 p-3">
+        <div className="mb-1.5 text-xs font-bold text-[#857B78]">Not right? Tap the correct dish:</div>
+        <div className="flex flex-wrap gap-1.5">${cands.filter(c => c.name !== result.name).slice(0, 3).map(c => html`<button key=${c.name}
+          onClick=${() => { setResult(deviceResult(c)); setPortion(1); }} className="rounded-full border border-[#F4A2B8]/60 bg-white px-2.5 py-1 text-xs font-bold text-[#B04A6A]">${c.emoji} ${c.name}</button>`)}</div>
+        <label htmlFor="dish-pick" className="sr-only">Choose another dish</label>
+        <select id="dish-pick" value="" onChange=${e => { const d = fa.dishes()[+e.target.value]; if (d) { setResult(deviceResult({ ...d, conf: null })); setPortion(1); } }}
+          className="mt-2 w-full rounded-xl border border-[#F4A2B8]/50 bg-white px-3 py-2 text-[16px] font-semibold text-[#3D3A36]">
+          <option value="">Or choose from all ${fa.dishes().length} dishes…</option>
+          ${fa.dishes().map((d, i) => html`<option key=${i} value=${i}>${d.emoji} ${d.name}</option>`)}
+        </select></div>`}
       <div className="flex flex-wrap gap-1.5"><${MacroPill} label="Protein" value=${tot.pro} tone="p"/><${MacroPill} label="Carbs" value=${tot.carb} tone="c"/><${MacroPill} label="Fat" value=${tot.fat} tone="f"/></div>
       ${pcos && html`<div className=${"rounded-2xl px-3 py-2 text-xs font-bold " + (tot.pro >= 15 && tot.carb <= 70 ? "bg-[#EEE4F7] text-[#6E4F94]" : "bg-[#FFF1D6] text-[#8A6220]")}>
         ${tot.pro >= 15 && tot.carb <= 70 ? "🌿 Blood-sugar friendly: good protein with moderate carbs." : "🌿 PCOS tip: add protein or veggies, or eat the carbs last, to soften the sugar spike."}</div>`}
